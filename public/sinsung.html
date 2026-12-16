@@ -172,6 +172,13 @@ h2 em{font-style:normal;font-size:16px}
 #sigt .opn{font-size:12.5px;margin-top:3px;line-height:1.5;word-break:keep-all;letter-spacing:-.03em}
 #sigt .why{font-size:11px;opacity:.85}
 .sigrule a{color:var(--s1);white-space:nowrap}
+h2.fold{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;margin-bottom:10px}
+h2.fold::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2px solid var(--ink2);border-bottom:2px solid var(--ink2);transform:rotate(45deg);transition:transform .2s;flex:none;margin-right:4px}
+.card.closed h2.fold{margin-bottom:0}
+.card.closed h2.fold::after{transform:rotate(-45deg)}
+.card.closed .cbody{display:none}
+.foldall{display:flex;justify-content:flex-end;gap:6px;margin:-2px 0 8px}
+.foldall button{font:inherit;font-size:12px;border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:999px;padding:3px 10px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -187,6 +194,7 @@ h2 em{font-style:normal;font-size:16px}
   </header>
 
   <nav class="jump" id="jump"><a href="#sec-now">한눈에</a><a href="#sec-trade">매매</a><a href="#sec-cmp">주변 비교</a><a href="#sec-sig">단지 신호</a><a href="#sec-out">전망</a><a href="#listcard">거래 내역</a></nav>
+  <div class="foldall"><button id="openall">모두 펼치기</button><button id="closeall">모두 접기</button></div>
   <div class="card info">
     <h2><em>🏠</em>단지 정보</h2>
     <p><b>주소 :</b><span>경기도 부천시 원미구 도약로 36 <i class="nw">(상동 525-3)</i></span></p>
@@ -294,7 +302,7 @@ h2 em{font-style:normal;font-size:16px}
   <div class="card note">
     <p><b>자료 출처 :</b><span>국토교통부 아파트 매매·전월세 실거래가(공공데이터포털). 해제된 거래는 뺐습니다. 전망의 기사·공공자료는 각 항목 링크.</span></p>
     <p><b>갱신 시점 :</b><span>매일 아침 07시 무렵 자동 수집. 실거래는 계약 후 30일 안에 신고되어 최근 거래는 늘어날 수 있습니다.</span></p>
-    <p><b>표시 기준 :</b><span>점 하나가 거래 한 건이고 색은 거래 연도입니다. 검은 선은 분기별 중위가격, 속이 빈 점은 1~3층, 점선은 내 매수가(7.4억)입니다. 연도 버튼을 누르면 그 해만 강조되고 거래 내역도 그 해로 바뀝니다.</span></p>
+    <p><b>표시 기준 :</b><span>점 하나가 거래 한 건이고 색은 거래 연도입니다. 청록색 선은 분기별 중위가격, 속이 빈 점은 1~3층, 점선은 내 매수가(7.4억)입니다. 연도 버튼을 누르면 그 해만 강조되고 거래 내역도 그 해로 바뀝니다. 단락 제목을 누르면 펼치거나 접을 수 있습니다.</span></p>
   </div>
 </div>
 
@@ -710,6 +718,30 @@ h2 em{font-style:normal;font-size:16px}
   $('fm').addEventListener('change',function(){fm=this.value;shown=30;renderList()});
   var rt; window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){if(DATA){renderChart(rowsInPeriod());try{renderCmp()}catch(e){}}},150)});
 
+
+  /* ---------- 단락 펼치기/접기 ---------- */
+  (function(){
+    var saved={}; try{saved=JSON.parse(localStorage.getItem('ss_fold')||'{}')}catch(e){}
+    var ids=[];
+    [].forEach.call(document.querySelectorAll('.wrap > .card'),function(card,i){
+      var h=card.querySelector(':scope > h2'); if(!h) return;
+      if(!card.id) card.id='card'+i;
+      var body=document.createElement('div'); body.className='cbody';
+      while(h.nextSibling) body.appendChild(h.nextSibling);
+      card.appendChild(body);
+      h.classList.add('fold'); h.setAttribute('role','button'); h.setAttribute('tabindex','0');
+      if(saved[card.id]) card.classList.add('closed');
+      function toggle(){card.classList.toggle('closed');saved[card.id]=card.classList.contains('closed');
+        try{localStorage.setItem('ss_fold',JSON.stringify(saved))}catch(e){}
+        if(!card.classList.contains('closed')&&DATA){try{if(card.querySelector('#chart'))renderChart(rowsInPeriod());if(card.querySelector('#cchart'))renderCmp()}catch(e){}}}
+      h.addEventListener('click',toggle); h.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}});
+    });
+    // 바로가기 버튼으로 이동하면 그 단락은 펼침
+    document.getElementById('jump').addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;var t=document.querySelector(a.getAttribute('href'));
+      var c=t&&(t.classList.contains('card')?t:t.closest('.card')); if(!c&&t&&t.id==='sec-trade') c=t.nextElementSibling; if(c&&c.classList.contains('closed')) c.querySelector('h2').click();});
+  })();
+  document.getElementById('openall').onclick=function(){[].forEach.call(document.querySelectorAll('.card.closed > h2.fold'),function(h){h.click()})};
+  document.getElementById('closeall').onclick=function(){[].forEach.call(document.querySelectorAll('.wrap > .card:not(.closed) > h2.fold'),function(h){h.click()})};
   fetch('data/watch/sinsung.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(j){
     DATA={mine:j.mine||74000,apt:j.apt,rows:j.rows.map(function(x){return {d:x[0],a:x[1],f:x[2],p:x[3],dong:x[4],g:x[5]}}),rent:(j.rent||[]).map(function(x){return {d:x[0],a:x[1],f:x[2],dep:x[3],mr:x[4],ct:x[5],term:x[6]}}),near:j.near||{},gu:j.gu||{},gus:j.gus||null,tops:j.tops||null};
     $('sub').textContent='국토부 실거래가 · '+j.updated+' 수집 · 5년간 '+j.rows.length+'건';
