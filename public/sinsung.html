@@ -53,6 +53,12 @@ th:first-child,td:first-child{text-align:left}
 .note p b{font-weight:500;white-space:nowrap}
 [hidden]{display:none!important}
 .err{color:var(--up)}
+.filt{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px}
+.filt select{font:inherit;font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 26px 6px 10px;appearance:none;-webkit-appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,var(--ink2) 50%),linear-gradient(135deg,var(--ink2) 50%,transparent 50%);background-position:calc(100% - 14px) 50%,calc(100% - 9px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+#fsum{font-size:13px;color:var(--ink2);white-space:nowrap;letter-spacing:-.02em}
+#yearly tr.y{cursor:pointer}#yearly tr.y:hover td{background:var(--grid)}
+#yearly tr.on td{font-weight:700}
 </style>
 </head>
 <body>
@@ -77,7 +83,9 @@ th:first-child,td:first-child{text-align:left}
   </div>
 
   <div class="card"><h2>연도별 요약</h2><div class="scroll"><table id="yearly"></table></div></div>
-  <div class="card"><h2>거래 내역</h2><div class="scroll"><table id="list"></table></div><button class="more" id="more" hidden>더 보기</button></div>
+  <div class="card" id="listcard"><h2>거래 내역</h2>
+    <div class="filt"><select id="fy" aria-label="연도"></select><select id="fm" aria-label="월"></select><span id="fsum"></span></div>
+    <div class="scroll"><table id="list"></table></div><button class="more" id="more" hidden>더 보기</button></div>
 
   <div class="card note">
     <p><b>자료 출처 :</b><span>국토교통부 아파트 매매 실거래가(공공데이터포털). 해제된 거래는 뺐습니다.</span></p>
@@ -88,7 +96,7 @@ th:first-child,td:first-child{text-align:left}
 
 <script>
 (function(){
-  var DATA=null, years=3, area='59.96', shown=30;
+  var DATA=null, years=3, area='59.96', shown=30, fy=null, fm='all';
   var $=function(id){return document.getElementById(id)};
   function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
   var sy=store('ss_years'), sa=store('ss_area'); if(sy) years=+sy; if(sa) area=sa;
@@ -204,13 +212,30 @@ th:first-child,td:first-child{text-align:left}
     var all=DATA.rows.filter(areaOk), by={};
     all.forEach(function(r){(by[r.d.slice(0,4)]=by[r.d.slice(0,4)]||[]).push(r.p)});
     var ys=Object.keys(by).sort().reverse().slice(0,6);
-    $('yearly').innerHTML='<tr><th>연도</th><th>건수</th><th>평균</th><th>최고</th><th>최저</th></tr>'+ys.map(function(y){
+    $('yearly').innerHTML='<tr><th>연도 (누르면 내역 보기)</th><th>건수</th><th>평균</th><th>최고</th><th>최저</th></tr>'+ys.map(function(y){
       var a=by[y], av=Math.round(a.reduce(function(s,x){return s+x},0)/a.length);
-      return '<tr><td>'+y+'</td><td>'+a.length+'</td><td>'+eokShort(av)+'</td><td>'+eokShort(Math.max.apply(null,a))+'</td><td>'+eokShort(Math.min.apply(null,a))+'</td></tr>'}).join('');
+      return '<tr class="y'+(String(fy)===y?' on':'')+'" data-y="'+y+'"><td>'+y+'</td><td>'+a.length+'</td><td>'+eokShort(av)+'</td><td>'+eokShort(Math.max.apply(null,a))+'</td><td>'+eokShort(Math.min.apply(null,a))+'</td></tr>'}).join('');
   }
 
-  function renderList(rs){
-    var list=rs.slice(0,shown);
+  function listRows(){
+    return DATA.rows.filter(function(r){return areaOk(r)&&(fy==='all'||r.d.slice(0,4)===String(fy))&&(fm==='all'||r.d.slice(5,7)===fm)});
+  }
+  function fillFilters(){
+    var ys={}; DATA.rows.filter(areaOk).forEach(function(r){ys[r.d.slice(0,4)]=1});
+    var yl=Object.keys(ys).sort().reverse(); if(fy==null) fy=yl[0]||'all';
+    $('fy').innerHTML='<option value="all">전체 연도</option>'+yl.map(function(y){return '<option value="'+y+'"'+(String(fy)===y?' selected':'')+'>'+y+'년</option>'}).join('');
+    if(fy==='all') $('fy').value='all';
+    var ms={}; DATA.rows.filter(function(r){return areaOk(r)&&(fy==='all'||r.d.slice(0,4)===String(fy))}).forEach(function(r){ms[r.d.slice(5,7)]=1});
+    if(fm!=='all'&&!ms[fm]) fm='all';
+    $('fm').innerHTML='<option value="all">전체 월</option>'+['01','02','03','04','05','06','07','08','09','10','11','12'].map(function(m){
+      return '<option value="'+m+'"'+(ms[m]?'':' disabled')+(fm===m?' selected':'')+'>'+(+m)+'월'+(ms[m]?'':' (거래 없음)')+'</option>'}).join('');
+  }
+  function renderList(){
+    fillFilters();
+    var rs=listRows(), list=rs.slice(0,shown);
+    if(rs.length){var av=Math.round(rs.reduce(function(a,r){return a+r.p},0)/rs.length);
+      $('fsum').textContent=rs.length+'건 · 평균 '+eok(av)+' · 최고 '+eok(Math.max.apply(null,rs.map(function(r){return r.p})));}
+    else $('fsum').textContent='거래 없음';
     $('list').innerHTML='<tr><th>계약일</th><th>동</th><th>전용</th><th>층</th><th>거래가</th><th>7.4억 대비(만)</th></tr>'+list.map(function(r){
       var d=r.p-DATA.mine;
       return '<tr><td>'+r.d.slice(2).replace(/-/g,'.')+'</td><td>'+(r.dong||'-')+'</td><td>'+r.a.toFixed(2)+'</td><td>'+r.f+'</td><td>'+eok(r.p)+'</td><td class="'+(d>0?'up':d<0?'down':'')+'">'+diff(r.p)+'</td></tr>'}).join('');
@@ -220,12 +245,15 @@ th:first-child,td:first-child{text-align:left}
   function render(){
     setPressed('period','data-y',years); setPressed('area','data-a',area);
     var rs=rowsInPeriod();
-    renderStats(rs); renderChart(rs); renderYearly(); renderList(rs);
+    renderStats(rs); renderChart(rs); renderYearly(); renderList();
   }
 
   $('period').addEventListener('click',function(e){var y=e.target.getAttribute('data-y');if(!y)return;years=+y;shown=30;store('ss_years',y);render()});
   $('area').addEventListener('click',function(e){var a=e.target.getAttribute('data-a');if(!a)return;area=a;shown=30;store('ss_area',a);render()});
-  $('more').addEventListener('click',function(){shown+=50;renderList(rowsInPeriod())});
+  $('more').addEventListener('click',function(){shown+=50;renderList()});
+  $('fy').addEventListener('change',function(){fy=this.value;fm='all';shown=30;renderYearly();renderList()});
+  $('fm').addEventListener('change',function(){fm=this.value;shown=30;renderList()});
+  $('yearly').addEventListener('click',function(e){var tr=e.target.closest('tr.y');if(!tr)return;fy=tr.getAttribute('data-y');fm='all';shown=30;renderYearly();renderList();$('listcard').scrollIntoView({behavior:'smooth',block:'start'})});
   var rt; window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){if(DATA)renderChart(rowsInPeriod())},150)});
 
   fetch('data/watch/sinsung.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(j){
