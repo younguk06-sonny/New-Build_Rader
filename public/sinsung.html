@@ -149,7 +149,7 @@ h2 em{font-style:normal;font-size:16px}
 .chartcard .legend{margin-top:8px;justify-content:center}
 #ctable td:first-child,#ctable th:first-child{width:2.4em;text-align:center;color:var(--ink2)}
 #ctable td:nth-child(2),#ctable th:nth-child(2){text-align:left}
-#gtable small{color:var(--ink2);font-weight:400}
+#sigt small,#gtable small{color:var(--ink2);font-weight:400}
 .gtabs{margin:2px 0 10px}
 #sigt{table-layout:fixed}#sigt td{vertical-align:top}
 #sigt th:nth-child(1){width:1.7em}#sigt th:nth-child(3){width:3.6em}#sigt th:nth-child(4){width:3.9em}#sigt th:nth-child(5){width:3.6em}
@@ -193,7 +193,7 @@ h2.fold::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2px
     <p class="sub" id="sub">실거래가 불러오는 중…</p>
   </header>
 
-  <nav class="jump" id="jump"><a href="#sec-now">한눈에</a><a href="#sec-trade">매매</a><a href="#sec-cmp">주변 비교</a><a href="#sec-sig">단지 신호</a><a href="#sec-out">전망</a><a href="#listcard">거래 내역</a></nav>
+  <nav class="jump" id="jump"><a href="#sec-now">한눈에</a><a href="#sec-trade">매매</a><a href="#sec-cmp">주변 비교</a><a href="#sec-sig">단지 의견</a><a href="#sec-out">전망</a><a href="#listcard">거래 내역</a></nav>
   <div class="foldall"><button id="openall">모두 펼치기</button><button id="closeall">모두 접기</button></div>
   <div class="card info">
     <h2><em>🏠</em>단지 정보</h2>
@@ -239,7 +239,7 @@ h2.fold::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2px
     <p class="hint">같은 상동 생활권의 2002~2003년 준공 마을 단지(라일락·진달래·다정한·행복한·푸른마을), 그리고 부천 원미구·소사구·오정구를 최근 3년 3.3㎡당 가격으로 비교합니다. 우리 단지는 전 세대가 소형이라 3.3㎡당 가격이 높게 나오는 편입니다.</p>
     <div class="legend" id="clegend"></div>
     <div class="mini" id="cchart"><div class="tip"></div></div>
-    <h3>부천 구별 (최근 1년)</h3>
+    <h3>부천 구별 (최근 4개 분기 vs 그 전 4개 분기)</h3>
     <div class="scroll"><table id="gtable"></table></div>
     <h3>최근 1년 단지별 3.3㎡당 가격</h3>
     <div class="scroll"><table id="ctable"></table></div>
@@ -252,7 +252,7 @@ h2.fold::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2px
     <div class="gnote" id="gnote"></div>
     <div class="scroll"><table id="sigt"></table></div>
     <div class="sigrule">
-      <p><b>고른 기준 :</b><span>최근 1년 3.3㎡당 가격이 높은 순으로 10곳(거래 6건 이상).</span></p>
+      <p><b>고른 기준 :</b><span>최근 1년 3.3㎡당 가격이 높은 순으로 10곳(거래 6건 이상). 표의 1년 변동은 최근 2개 분기를 1년 전 같은 2개 분기와 비교한 값입니다.</span></p>
       <p><b>의견 기준 :</b><span>아래 데이터 신호에 입지·연식·교통 호재·공급·정책을 더해 2026년 12월 16일 기준으로 적은 정성 의견입니다. 적정은 지금 가격대에서 실거주 매수를 검토할 만함, 보통은 급매·비교 매물로 신중히, 주의는 가격이 앞서가 추격 매수를 피할 구간이라는 뜻입니다.</span></p>
       <p><b>데이터 신호 :</b><span>① 1년 상승률이 상위 10개 단지 중간값보다 8%p 이상 빠름 ② 최근 가격이 3년 최고가를 2% 넘게 경신 ③ 거래량이 35% 넘게 줄었는데 가격은 오름</span></p>
 
@@ -287,10 +287,10 @@ h2.fold::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2px
     </ol>
     <h3>매수자 확인할 것</h3>
     <ul class="check">
-      <li>잔금 전 원미구 규제지역 지정 여부와 주담대 한도 영향</li>
-      <li>토지거래허가구역 대상 여부 (<i class="nw">부천시 고시 제2026-1362호</i>, <i class="nw">문의 032-625-4941</i>)</li>
-      <li>잔금일 등기부등본 권리관계 재확인</li>
-      <li>노후계획도시 정비 대상 범위에 단지가 포함되는지 (부천시 주거정비과)</li>
+      <li><span>잔금 전 원미구 규제지역 지정 여부와 주담대 한도 영향</span></li>
+      <li><span>토지거래허가구역 대상 여부 (<i class="nw">부천시 고시 제2026-1362호</i>, <i class="nw">문의 032-625-4941</i>)</span></li>
+      <li><span>잔금일 등기부등본 권리관계 재확인</span></li>
+      <li><span>노후계획도시 정비 대상 범위에 단지가 포함되는지 (부천시 주거정비과)</span></li>
     </ul>
     <p class="hint">위 내용은 공개 보도와 공공자료를 정리한 것이며 가격 예측이나 매수·매도 권유가 아닙니다.</p>
   </div>
@@ -318,7 +318,7 @@ h2.fold::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2px
     if(!e) return r.toLocaleString('ko-KR')+'만';
     return e+'억'+(r?' '+r.toLocaleString('ko-KR'):'');
   }
-  function eokShort(m){return (m/10000).toFixed(2).replace(/0$/,'')+'억'}
+  function eokShort(m){return (m/10000).toFixed(2).replace(/\.?0+$/,'')+'억'}
   function diff(m){var d=m-DATA.mine; return (d>0?'+':d<0?'−':'±')+Math.abs(d).toLocaleString('ko-KR')}
   function median(a){if(!a.length)return null;var s=a.slice().sort(function(x,y){return x-y}),k=s.length>>1;return s.length%2?s[k]:Math.round((s[k-1]+s[k])/2)}
   function cssVar(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
@@ -358,7 +358,7 @@ h2.fold::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2px
     var cur=win(-3,0);
     $('rets').innerHTML='<div class="rh">기간별 상승률 <span>최근 3개월 중위 '+(cur.m?eok(cur.m):'-')+' ('+cur.n+'건) 기준</span></div><div class="rr">'+[3,6,12,36,60].map(function(N){
       var b=win(-N-3,-N), v=(cur.m&&b.m)?(cur.m-b.m)/b.m*100:null;
-      return '<div class="ri'+(N===years?' on':'')+(b.n<3||cur.n<3?' thin':'')+'"><div class="k">'+perLabel(N)+'</div><div class="v '+(v==null?'':v>=0?'up':'down')+'">'+(v==null?'-':(v>=0?'+':'')+v.toFixed(1)+'%')+'</div><div class="n">'+(b.m?eokShort(b.m)+' · '+b.n+'건':'거래 부족')+'</div></div>'}).join('')+'</div><p class="hint">흐린 값은 비교 기간 거래가 3건 미만이라 참고만 하세요.</p>';
+      return '<div class="ri'+(N===years?' on':'')+(b.n<3||cur.n<3?' thin':'')+'"><div class="k">'+perLabel(N)+'</div><div class="v '+(v==null?'':v>=0?'up':'down')+'">'+(v==null?'-':(v>=0?'+':'−')+Math.abs(v).toFixed(1)+'%')+'</div><div class="n">'+(b.m?eokShort(b.m)+' · '+b.n+'건':'거래 부족')+'</div></div>'}).join('')+'</div><p class="hint">흐린 값은 비교 기간 거래가 3건 미만이라 참고만 하세요.</p>';
   }
   function stat(k,v,n){return '<div class="stat"><div class="k">'+k+'</div><div class="v">'+v+'</div><div class="n">'+n+'</div></div>'}
   function addMonths(d,n){var t=new Date(d+'T00:00:00');t.setMonth(t.getMonth()+n);return t.toISOString().slice(0,10)}
@@ -495,7 +495,7 @@ h2.fold::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2px
   function addM(d,n){var t=new Date(d+'T00:00:00');t.setMonth(t.getMonth()+n);return t.toISOString().slice(0,10)}
   function today(){return new Date(Date.now()+9*3600e3).toISOString().slice(0,10)}
   function pct(a,b){return (a&&b)?((a-b)/b*100):null}
-  function pctTxt(v){return v==null?'-':'<span class="'+(v>=0?'up':'down')+'">'+(v>=0?'+':'')+v.toFixed(1)+'%</span>'}
+  function pctTxt(v){return v==null?'-':'<span class="'+(v>=0?'up':'down')+'">'+(v>=0?'+':'−')+Math.abs(v).toFixed(1)+'%</span>'}
   function qOf(d){return d.slice(0,4)+'-Q'+(Math.floor((+d.slice(5,7)-1)/3)+1)}
   function qTime(q){var y=+q.slice(0,4),n=+q.slice(6);return new Date(y,(n-1)*3+1,15).getTime()}
   function qLabel(q){return "'"+q.slice(2,4)+' '+q.slice(6)+'분기'}
@@ -552,11 +552,11 @@ h2.fold::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2px
     $('now').innerHTML=
       stat('최근 3개월 거래 중위',m3?eok(m3):'-',r3.length+'건 · 59.96㎡')+
       stat('10층 이상 6개월 중위',mh?eok(mh):'-',hi6.length+'건 · 매수가 대비 '+(mh?diff(mh)+'만':'-'))+
-      stat('1년 변동',pctTxt(chg),'원미구 3.3㎡당 '+(guChg==null?'-':(guChg>=0?'+':'')+guChg.toFixed(1)+'%'))+
+      stat('1년 변동',pctTxt(chg),'원미구 3.3㎡당 '+(guChg==null?'-':(guChg>=0?'+':'−')+Math.abs(guChg).toFixed(1)+'%')+' (같은 기준)')+
       stat('전세 중위 (6개월)',jm?eok(jm):'-','전세가율 '+(ratio?ratio.toFixed(0)+'%':'-')+' · '+J.length+'건')+
       stat('월 거래량',v3.toFixed(1)+'건','1년 평균 '+v12.toFixed(1)+'건');
     var lastR=main[0]; if(lastR){$('h-last').textContent=eok(lastR.p);$('h-lasts').textContent=lastR.d.slice(2).replace(/-/g,'.')+' · '+lastR.f+'층'+(lastR.dong?' · '+lastR.dong+'동':'')}
-    $('h-1y').innerHTML=chg==null?'-':(chg>=0?'+':'')+chg.toFixed(1)+'%';
+    $('h-1y').innerHTML=chg==null?'-':(chg>=0?'+':'−')+Math.abs(chg).toFixed(1)+'%';
     $('h-dday').textContent=Math.max(0,Math.ceil((new Date('2027-04-20T00:00:00+09:00')-Date.now())/864e5));
     $('nowhint').textContent='최근 6개월 59.96㎡ 거래 '+r6.length+'건 중 '+below+'건이 매수가 7.4억 이하였습니다.';
   }
@@ -624,17 +624,17 @@ h2.fold::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2px
     '푸른마을(한라)|상동':['warn','2002년 구축이 3.3㎡당 4천만원을 넘었습니다. 거래가 적어 몇 건이 시세를 끌어올렸을 수 있어, 따라 사기보다 지켜볼 단지.'],
     '래미안부천중동|중동':['ok','준신축 브랜드 단지로 상승이 차분합니다. 중동 정비 기대와 실거주 편의를 함께 누릴 수 있는 무난한 선택.'],
     '은하마을(주공2)|중동':['warn','재건축 선도지구 기대가 1년 새 26% 넘게 가격에 반영됐습니다. 분담금·이주 기간을 감당할 투자 성격이라 실거주용으로는 신중히.'],
-    '라일락마을(신성미소지움)|상동':['ok','상위 단지 중 상승 속도가 중간 이하이고 거래가 늘고 있어 가격이 건강하게 확인되는 중입니다. 석천초 초품아 실거주 가치가 핵심.'],
+    '라일락마을(신성미소지움)|상동':['ok','신고가권이지만 상위 단지 중 상승 속도가 중간 이하이고 거래가 늘고 있어 가격이 실수요로 확인되는 중입니다. 석천초 초품아 실거주 가치가 핵심.'],
     '진달래마을(효성)|상동':['mid','상동 구축 중 오름폭이 큰 편인데 거래가 절반으로 줄었습니다. 호가보다 실거래 확인 후 판단.'],
     '은하마을(주공1)|중동':['warn','주공2와 함께 재건축 기대가 크게 반영됐고 거래는 절반 아래로 줄었습니다. 사업 일정이 늦어지면 조정 여지.'],
     '푸른마을(창보)|상동':['mid','흐름은 상동 평균 수준이나 거래가 적어 시세 판단이 어렵습니다. 비교 매물을 넉넉히 보고 결정.'],
     '백송마을(풍림아이원)|상동':['warn','1년 17% 넘게 오르며 신고가를 썼지만 거래는 3분의 1로 줄었습니다. 가격만 앞서간 구간이라 추격 매수는 조심.'],
     '이편한세상온수역|괴안동':['mid','소사구 최고가 신축이지만 최근 거래가 크게 줄었습니다. 가격 지지가 확인될 때까지 관망 쪽.'],
-    '래미안어반비스타|송내동':['ok','신축 브랜드에 가격이 안정적이고 과열 신호가 없습니다. 실거주 관점에서 무난.'],
-    '일루미스테이트|범박동':['ok','2024년 입주 대단지로 거래가 많아 시세가 투명합니다. 입주 초기 물량이 소화되며 안정되는 흐름.'],
+    '래미안어반비스타|송내동':['ok','거래는 다소 줄었지만 1년 상승폭이 3% 안팎으로 작아 과열로 보긴 어렵습니다. 신축 브랜드 실거주로 무난.'],
+    '일루미스테이트|범박동':['ok','신고가권이지만 2024년 입주 대단지라 거래가 많아 시세가 투명하고, 오름폭도 상위 단지 평균 수준입니다.'],
     '부천소사역푸르지오|소사본동':['warn','KTX-이음 정차·GTX-B 환승 기대가 먼저 반영돼 신고가인데 거래는 줄었습니다. 정차 확정(2027년 상반기 결정 예정) 전 추격은 신중히.'],
     '부천한신더휴메트로|소사본동':['mid','소사역 개발 수혜권이지만 거래가 급감했습니다. 급매 중심으로 접근.'],
-    '옥길호반베르디움|옥길동':['ok','택지지구 정주 여건이 좋고 가격이 전고점 아래에서 차분합니다.'],
+    '옥길호반베르디움|옥길동':['ok','거래는 줄었지만 가격이 전고점 아래에서 차분합니다. 택지지구라 정주 여건이 좋은 편.'],
     '옥길데시앙|옥길동':['ok','거래가 늘며 가격도 무리 없이 오르는 중입니다. 옥길 실거주 선택지로 무난.'],
     '송내역파인푸르지오2단지|송내동':['mid','가격은 안정적이나 상승이 더딥니다. 실거주엔 무난, 시세 차익 기대는 낮게.'],
     '소사역한라비발디프레스티지|소사본동':['mid','2024년 신축인데 1년 새 소폭 내렸습니다. 입주 초기 매물 영향으로 보이며 거래가 적어 판단 보류.'],
@@ -685,7 +685,7 @@ h2.fold::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2px
       var nm=r.k.split('|'),lab={ok:'적정',mid:'보통',warn:'주의'}[r.sig];
       var op=OPN[r.k], sg=op?op[0]:r.sig, lb={ok:'적정',mid:'보통',warn:'주의'}[sg];
       return '<tr'+(r.k===mineKey?' class="me"':'')+'><td>'+r.i+'</td><td><div class="nm">'+nm[0]+' <small>'+nm[1]+(r.by?' · '+r.by:'')+'</small></div>'+(op?'<div class="opn">'+op[1]+'</div>':'')+'<div class="why">데이터 : '+r.why+'</div></td><td>'+(r.py?Math.round(r.py).toLocaleString('ko-KR'):'-')+'</td><td>'+pctTxt(r.chg)+'</td><td><i class="sb '+sg+'">'+lb+'</i></td></tr>'}).join('')+
-      '<tr class="gavg"><td></td><td>상위 10개 상승률 중간값</td><td></td><td>'+pctTxt(peer)+'</td><td></td></tr><tr class="gavg"><td></td><td>'+sigGu+' 전체 평균</td><td>'+(gl.py?Math.round(gl.py).toLocaleString('ko-KR'):'-')+'</td><td>'+pctTxt(guChg)+'</td><td></td></tr>';
+      '<tr class="gavg"><td></td><td>상위 10개 상승률 중간값</td><td></td><td>'+pctTxt(peer)+'</td><td></td></tr><tr class="gavg"><td></td><td>'+sigGu+' 전체 평균 <small>(최근 2개 분기 기준)</small></td><td>'+(gl.py?Math.round(gl.py).toLocaleString('ko-KR'):'-')+'</td><td>'+pctTxt(guChg)+'</td><td></td></tr>';
   }
 
   /* ---------- 데이터로 본 흐름 ---------- */
