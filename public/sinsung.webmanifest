@@ -1,0 +1,17 @@
+{
+  "id": "./sinsung.html",
+  "name": "신성미소지움 실거래가",
+  "short_name": "신성 실거래",
+  "description": "상동 라일락마을 신성미소지움 실거래가 1·3·5년 그래프",
+  "lang": "ko",
+  "start_url": "./sinsung.html",
+  "scope": "./sinsung.html",
+  "display": "standalone",
+  "background_color": "#0a3f4c",
+  "theme_color": "#14857a",
+  "icons": [
+    { "src": "icons/sinsung-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/sinsung-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/sinsung-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
