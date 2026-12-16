@@ -13,6 +13,7 @@ import { KOSIS_SOURCES, SUPPLY_SOURCES, POPULATION_SOURCE } from '../lib/sources
 import { fetchIncome } from '../lib/income.mjs';
 import { REGION_TABLES, monthlySeries, ageProfile } from '../lib/regionstats.mjs';
 import { collectTrades, buildTradeView } from '../lib/trade.mjs';
+import { collectWatch } from '../lib/watch.mjs';
 import { collectRents } from '../lib/rent.mjs';
 import { summarizeCompetition } from '../lib/competition.mjs';
 import { parseRegion } from '../lib/region.mjs';
@@ -410,6 +411,9 @@ if (process.env.DATA_GO_KR_KEY) {
     log('실거래가', meta.trade);
     if (r.error) errors.push('실거래가: ' + r.error);
   } catch (e) { errors.push('실거래가: ' + e.message); meta.trade = { ok: false, error: e.message }; }
+  // 관심 단지 실거래 전체 기록(5년) — 실패해도 다른 자료엔 영향 없음
+  try { meta.watch = await collectWatch({ root: ROOT, log }); }
+  catch (e) { errors.push('관심 단지: ' + e.message); }
 }
 
 /* ---------- 국토교통부 아파트 전월세 실거래가 (정비맵 '전세가' 탭용, 실패해도 다른 자료엔 영향 없음) ---------- */
