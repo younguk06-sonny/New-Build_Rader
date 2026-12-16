@@ -150,6 +150,28 @@ h2 em{font-style:normal;font-size:16px}
 #ctable td:first-child,#ctable th:first-child{width:2.4em;text-align:center;color:var(--ink2)}
 #ctable td:nth-child(2),#ctable th:nth-child(2){text-align:left}
 #gtable small{color:var(--ink2);font-weight:400}
+.gtabs{margin:2px 0 10px}
+#sigt{table-layout:fixed}#sigt td{vertical-align:top}
+#sigt th:nth-child(1){width:1.7em}#sigt th:nth-child(3){width:3.6em}#sigt th:nth-child(4){width:3.9em}#sigt th:nth-child(5){width:3.6em}
+#sigt td:nth-child(5),#sigt th:nth-child(5){text-align:center;padding-left:0;padding-right:0}
+#sigt td:nth-child(2),#sigt th:nth-child(2){text-align:left;white-space:normal}
+#sigt td:nth-child(3),#sigt td:nth-child(4){font-size:13px}
+#sigt td:first-child{color:var(--ink2);width:1.6em;text-align:center}
+#sigt .nm{font-weight:600;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.03em}#sigt .nm small{white-space:nowrap}#sigt .nm small{font-weight:400;color:var(--ink2);font-size:11px}
+#sigt .why{font-size:11.5px;color:var(--ink2);margin-top:2px;word-break:keep-all;letter-spacing:-.03em}
+#sigt tr.gavg td{color:var(--ink2);font-size:12.5px;border-bottom:0}
+.sb{display:inline-block;font-style:normal;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 7px;white-space:nowrap}
+.sb.ok{background:rgba(30,134,87,.13);color:var(--down)}.sb.ok::before{content:"●";margin-right:2px}
+.sb.mid{background:var(--grid);color:var(--ink2)}.sb.mid::before{content:"●";margin-right:2px;opacity:.6}
+.sb.warn{background:rgba(224,102,58,.15);color:#c2501f}.sb.warn::before{content:"▲";margin-right:2px}
+.sigrule{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.sigrule p{margin:4px 0;display:grid;grid-template-columns:auto 1fr;column-gap:.35em;font-size:12.5px;word-break:keep-all;letter-spacing:-.02em}
+.sigrule p b{font-weight:600;white-space:nowrap}.sigrule p.hint{display:block}
+.gnote{background:linear-gradient(120deg,rgba(20,133,122,.10),rgba(37,125,224,.06));border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.6;margin:0 0 8px;word-break:keep-all;letter-spacing:-.02em}
+.gnote b{display:block;color:#14857a;margin-bottom:2px}
+#sigt .opn{font-size:12.5px;margin-top:3px;line-height:1.5;word-break:keep-all;letter-spacing:-.03em}
+#sigt .why{font-size:11px;opacity:.85}
+.sigrule a{color:var(--s1);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -164,7 +186,7 @@ h2 em{font-style:normal;font-size:16px}
     <p class="sub" id="sub">실거래가 불러오는 중…</p>
   </header>
 
-  <nav class="jump" id="jump"><a href="#sec-now">한눈에</a><a href="#sec-trade">매매</a><a href="#sec-jeonse">전세</a><a href="#sec-cmp">주변 비교</a><a href="#sec-out">전망</a><a href="#listcard">거래 내역</a></nav>
+  <nav class="jump" id="jump"><a href="#sec-now">한눈에</a><a href="#sec-trade">매매</a><a href="#sec-jeonse">전세</a><a href="#sec-cmp">주변 비교</a><a href="#sec-sig">단지 신호</a><a href="#sec-out">전망</a><a href="#listcard">거래 내역</a></nav>
   <div class="card info">
     <h2><em>🏠</em>단지 정보</h2>
     <p><b>주소 :</b><span>경기도 부천시 원미구 도약로 36 <i class="nw">(상동 525-3)</i></span></p>
@@ -223,6 +245,20 @@ h2 em{font-style:normal;font-size:16px}
     <h3>최근 1년 단지별 3.3㎡당 가격</h3>
     <div class="scroll"><table id="ctable"></table></div>
     <button class="more" id="cmore" hidden>나머지 단지 더 보기</button>
+  </div>
+
+  <div class="card" id="sec-sig">
+    <h2><em>🏡</em>부천 구별 상위 10개 단지 · 중개사 의견</h2>
+    <div class="seg gtabs" id="gtabs"><button data-g="원미구" aria-pressed="true">원미구</button><button data-g="소사구">소사구</button><button data-g="오정구">오정구</button></div>
+    <div class="gnote" id="gnote"></div>
+    <div class="scroll"><table id="sigt"></table></div>
+    <div class="sigrule">
+      <p><b>고른 기준 :</b><span>최근 1년 3.3㎡당 가격이 높은 순으로 10곳(거래 6건 이상).</span></p>
+      <p><b>의견 기준 :</b><span>아래 데이터 신호에 입지·연식·교통 호재·공급·정책을 더해 2026년 12월 16일 기준으로 적은 정성 의견입니다. 적정은 지금 가격대에서 실거주 매수를 검토할 만함, 보통은 급매·비교 매물로 신중히, 주의는 가격이 앞서가 추격 매수를 피할 구간이라는 뜻입니다.</span></p>
+      <p><b>데이터 신호 :</b><span>① 1년 상승률이 상위 10개 단지 중간값보다 8%p 이상 빠름 ② 최근 가격이 3년 최고가를 2% 넘게 경신 ③ 거래량이 35% 넘게 줄었는데 가격은 오름</span></p>
+
+      <p class="hint">의견은 공개 실거래·기사·정책을 바탕으로 한 참고용 관점이며, 동·호수·층·수리 상태와 개인 자금 사정은 반영하지 않습니다. 매수·매도 권유가 아니며 최종 판단은 현장 확인과 함께 하세요. 근거 : <a href="https://www.dt.co.kr/article/12081902" target="_blank" rel="noopener">KB 원미구 연속 상승</a> · <a href="https://newsis.com/view/NISX20261111_0003864382" target="_blank" rel="noopener">규제 기준선</a> · <a href="https://www.mt.co.kr/estate/2026/06/17/2026061715440013110" target="_blank" rel="noopener">은하마을 특별정비구역</a> · <a href="https://www.sidae.com/article/2026073013373741154" target="_blank" rel="noopener">KTX-이음 소사역</a> · <a href="https://www.segye.com/newsView/20260417515082" target="_blank" rel="noopener">대장홍대선</a> · <a href="https://www.metroseoul.co.kr/article/20260105500023" target="_blank" rel="noopener">부천대장 공급</a></p>
+    </div>
   </div>
 
   <div class="card outlook" id="sec-out">
@@ -581,6 +617,78 @@ h2 em{font-style:normal;font-size:16px}
     $('cmore').hidden=rowsT.length<=5; $('cmore').textContent=cmpAll?'상위 5개만 보기':'나머지 '+(rowsT.length-5)+'개 단지 더 보기';
   }
 
+  /* ---------- 구별 상위 단지 신호 ---------- */
+  // 중개사 의견 (2026.12.16 작성) — 데이터 신호 + 입지·정책·개발 계획을 함께 본 정성 판단
+  var OPN={
+    '센트럴파크푸르지오|중동':['ok','원미구 신축 대장. 상승 속도는 상위 단지 중간보다 느리고 거래가 늘어 시세 확인이 쉽습니다. 실거주 1순위권.'],
+    '힐스테이트중동|중동':['mid','가장 새 아파트라 신축 프리미엄은 분명하지만 최근 신고가 구간입니다. 급매·저층 할인 매물 위주로 보시길.'],
+    '푸른마을(한라)|상동':['warn','2002년 구축이 3.3㎡당 4천만원을 넘었습니다. 거래가 적어 몇 건이 시세를 끌어올렸을 수 있어, 따라 사기보다 지켜볼 단지.'],
+    '래미안부천중동|중동':['ok','준신축 브랜드 단지로 상승이 차분합니다. 중동 정비 기대와 실거주 편의를 함께 누릴 수 있는 무난한 선택.'],
+    '은하마을(주공2)|중동':['warn','재건축 선도지구 기대가 1년 새 26% 넘게 가격에 반영됐습니다. 분담금·이주 기간을 감당할 투자 성격이라 실거주용으로는 신중히.'],
+    '라일락마을(신성미소지움)|상동':['ok','상위 단지 중 상승 속도가 중간 이하이고 거래가 늘고 있어 가격이 건강하게 확인되는 중입니다. 석천초 초품아 실거주 가치가 핵심.'],
+    '진달래마을(효성)|상동':['mid','상동 구축 중 오름폭이 큰 편인데 거래가 절반으로 줄었습니다. 호가보다 실거래 확인 후 판단.'],
+    '은하마을(주공1)|중동':['warn','주공2와 함께 재건축 기대가 크게 반영됐고 거래는 절반 아래로 줄었습니다. 사업 일정이 늦어지면 조정 여지.'],
+    '푸른마을(창보)|상동':['mid','흐름은 상동 평균 수준이나 거래가 적어 시세 판단이 어렵습니다. 비교 매물을 넉넉히 보고 결정.'],
+    '백송마을(풍림아이원)|상동':['warn','1년 17% 넘게 오르며 신고가를 썼지만 거래는 3분의 1로 줄었습니다. 가격만 앞서간 구간이라 추격 매수는 조심.'],
+    '이편한세상온수역|괴안동':['mid','소사구 최고가 신축이지만 최근 거래가 크게 줄었습니다. 가격 지지가 확인될 때까지 관망 쪽.'],
+    '래미안어반비스타|송내동':['ok','신축 브랜드에 가격이 안정적이고 과열 신호가 없습니다. 실거주 관점에서 무난.'],
+    '일루미스테이트|범박동':['ok','2024년 입주 대단지로 거래가 많아 시세가 투명합니다. 입주 초기 물량이 소화되며 안정되는 흐름.'],
+    '부천소사역푸르지오|소사본동':['warn','KTX-이음 정차·GTX-B 환승 기대가 먼저 반영돼 신고가인데 거래는 줄었습니다. 정차 확정(2027년 상반기 결정 예정) 전 추격은 신중히.'],
+    '부천한신더휴메트로|소사본동':['mid','소사역 개발 수혜권이지만 거래가 급감했습니다. 급매 중심으로 접근.'],
+    '옥길호반베르디움|옥길동':['ok','택지지구 정주 여건이 좋고 가격이 전고점 아래에서 차분합니다.'],
+    '옥길데시앙|옥길동':['ok','거래가 늘며 가격도 무리 없이 오르는 중입니다. 옥길 실거주 선택지로 무난.'],
+    '송내역파인푸르지오2단지|송내동':['mid','가격은 안정적이나 상승이 더딥니다. 실거주엔 무난, 시세 차익 기대는 낮게.'],
+    '소사역한라비발디프레스티지|소사본동':['mid','2024년 신축인데 1년 새 소폭 내렸습니다. 입주 초기 매물 영향으로 보이며 거래가 적어 판단 보류.'],
+    '송내역파인푸르지오1단지|송내동':['mid','2단지와 비슷하게 안정적이지만 오름폭이 작습니다. 거래도 줄어 급하게 살 이유는 적습니다.'],
+    '여월휴먼시아(4단지)|여월동':['mid','오정구 최고가 단지로 흐름은 무난하나 거래가 적습니다.'],
+    '여월휴먼시아3단지|여월동':['mid','1년 새 소폭 내렸지만 거래는 늘었습니다. 바닥 확인 단계로 보입니다.'],
+    '오정휴먼시아3단지|오정동':['warn','대장홍대선 오정역 기대 등으로 1년 19% 가까이 올랐는데 거래는 3분의 1로 줄었습니다. 개통(2031년) 전 선반영 구간.'],
+    '원종승윤노블리안|원종동':['mid','신축이지만 가격이 1년째 제자리입니다. 거래가 적어 시세 형성 중.'],
+    '원종동금호어울림|원종동':['ok','전고점보다 17% 낮고 거래가 꾸준합니다. 원종동은 서해선·대장홍대선 환승 권역이라 장기 실거주 가성비가 괜찮은 편.'],
+    '부천동도센트리움까치울숲|작동':['mid','신축이지만 가격이 보합이고 거래가 적습니다. 대장 신도시 공급 영향을 지켜볼 필요.'],
+    '오정휴먼시아1단지|오정동':['ok','가격이 전고점 아래에서 안정적이고 거래도 꾸준합니다. 부담 없는 가격대.'],
+    '원종주공|원종동':['warn','1988년 노후 단지로 거래가 급감했습니다. 재건축 추진 여부를 직접 확인하기 전엔 조심.'],
+    '오정휴먼시아2단지|오정동':['mid','1·3단지 사이 흐름으로 소폭 신고가입니다. 무난하지만 서두를 이유는 적습니다.'],
+    '길성그랑프리텔|원종동':['mid','거래가 적어 시세 판단이 어렵습니다. 비교 매물 확인 필수.']
+  };
+  var GNOTE={
+    '원미구':'중동·상동이 부천 상승을 이끌고 있고, 중동 1기 신도시 재정비(은하마을 특별정비구역 지정)와 영상문화단지 개발 기대가 겹쳐 있습니다. 다만 상위 단지 대부분이 이미 신고가 구간이고, 원미구가 규제지역 지정 기준선을 넘었다는 분석이 있어 대출 조건이 바뀔 수 있습니다. 지금은 오른 단지를 따라가기보다, 거래가 늘며 가격이 확인되는 실거주 단지를 고를 때입니다.',
+    '소사구':'소사역에 KTX-이음 정차가 경제성을 확보해 2027년 상반기 결정·2029년 하반기 정차를 목표로 하고, 한 정거장 옆 부천종합운동장역에는 GTX-B가 2031년 개통 예정입니다. 소사역 일대 정비사업으로 신축 공급도 이어집니다. 상승 속도는 원미구보다 완만해, 신축 브랜드 단지를 과열 없이 고를 수 있는 구간입니다.',
+    '오정구':'대장홍대선(오정·원종역, 2031년 개통 목표)과 대장 산업단지라는 장기 호재가 있지만, 같은 대장지구에 약 1만 9천 가구가 공급될 예정이라 단기 가격 탄력은 제한적입니다. 3년간 가격이 거의 보합이라 진입 부담은 낮고, 호재 실현까지 시간을 두고 실거주할 분께 맞는 지역입니다.'
+  };
+
+  var sigGu='원미구';
+  function renderSig(){
+    var T=DATA.tops&&DATA.tops[sigGu]; if(!T){$('sec-sig').style.display='none';return}
+    setPressed('gtabs','data-g',sigGu);
+    $('gnote').innerHTML='<b>'+sigGu+' 총평</b>'+(GNOTE[sigGu]||'');
+    var qs={};T.forEach(function(t){Object.keys(t.q).forEach(function(q){qs[q]=1})});qs=Object.keys(qs).sort();
+    var L2=qs.slice(-2),Y2=qs.slice(-6,-4),P2=qs.slice(-4,-2);
+    function w(q,keys){var n=0,s=0;keys.forEach(function(k){var v=q[k];if(v){n+=v[0];s+=v[0]*v[1]}});return n?{n:n,py:s/n}:{n:0,py:null}}
+    // 구 평균 1년 변동(같은 분기 비교)
+    var gq={};var G=(DATA.gus||{})[sigGu]||{};Object.keys(G).forEach(function(m){var g=G[m];if(!g)return;var q=m.slice(0,4)+'-Q'+(Math.floor((+m.slice(4)-1)/3)+1);var a=gq[q]=gq[q]||[0,0];a[0]+=g[0];a[1]=(a[1]*(a[0]-g[0])+g[1]*g[0])/a[0]});
+    var gl=w(gq,L2),gy=w(gq,Y2),guChg=pct(gl.py,gy.py);
+    var pre=T.slice(0,10).map(function(t){var l=w(t.q,L2),y=w(t.q,Y2);return pct(l.py,y.py)}).filter(function(v){return v!=null});
+    var peer=median(pre.map(function(v){return Math.round(v*10)}))/10;
+    var rows=T.slice(0,10).map(function(t,i){
+      var l=w(t.q,L2),y=w(t.q,Y2),pv=w(t.q,P2),chg=pct(l.py,y.py);
+      var older=qs.slice(0,-2).map(function(q){return t.q[q]?t.q[q][1]:0}),peak=Math.max.apply(null,older.concat([0]));
+      var flags=[],thin=l.n<4||!y.n;
+      if(chg!=null&&peer!=null&&chg-peer>=8) flags.push('상위 단지보다 빠른 상승 (+'+(chg-peer).toFixed(0)+'%p)');
+      if(peak&&l.py>=peak*1.02) flags.push('3년 최고가 경신 구간');
+      if(pv.n&&l.n<=pv.n*0.65&&chg>0) flags.push('거래 줄며 가격 상승 ('+pv.n+'→'+l.n+'건)');
+      var sig=thin?'mid':flags.length>=2?'warn':flags.length===1?'mid':'ok';
+      var why=thin?'최근 거래가 적어 판단 보류':flags.length?flags.join(' · '):'상위 단지 수준 흐름, 과열 신호 없음';
+      return {i:i+1,k:t.k,py:l.py||w(t.q,qs.slice(-4)).py,chg:chg,sig:sig,why:why,by:t.by};
+    });
+    var mineKey=DATA.apt+'|상동';
+    $('sigt').innerHTML='<tr><th>#</th><th>단지</th><th>3.3㎡당</th><th>1년</th><th>신호</th></tr>'+rows.map(function(r){
+      var nm=r.k.split('|'),lab={ok:'적정',mid:'보통',warn:'주의'}[r.sig];
+      var op=OPN[r.k], sg=op?op[0]:r.sig, lb={ok:'적정',mid:'보통',warn:'주의'}[sg];
+      return '<tr'+(r.k===mineKey?' class="me"':'')+'><td>'+r.i+'</td><td><div class="nm">'+nm[0]+' <small>'+nm[1]+(r.by?' · '+r.by:'')+'</small></div>'+(op?'<div class="opn">'+op[1]+'</div>':'')+'<div class="why">데이터 : '+r.why+'</div></td><td>'+(r.py?Math.round(r.py).toLocaleString('ko-KR'):'-')+'</td><td>'+pctTxt(r.chg)+'</td><td><i class="sb '+sg+'">'+lb+'</i></td></tr>'}).join('')+
+      '<tr class="gavg"><td></td><td>상위 10개 상승률 중간값</td><td></td><td>'+pctTxt(peer)+'</td><td></td></tr><tr class="gavg"><td></td><td>'+sigGu+' 전체 평균</td><td>'+(gl.py?Math.round(gl.py).toLocaleString('ko-KR'):'-')+'</td><td>'+pctTxt(guChg)+'</td><td></td></tr>';
+  }
+
   /* ---------- 데이터로 본 흐름 ---------- */
   function renderTrend(){
     var main=DATA.rows.filter(function(r){return isMain(r.a)}), q=quarterMed(main,function(r){return r.p});
@@ -603,6 +711,7 @@ h2 em{font-style:normal;font-size:16px}
   $('period').addEventListener('click',function(e){var y=e.target.getAttribute('data-y');if(!y)return;years=+y;shown=30;store('ss_mon',y);render()});
   $('area').addEventListener('click',function(e){var a=e.target.getAttribute('data-a');if(!a)return;area=a;shown=30;store('ss_area',a);render()});
   $('more').addEventListener('click',function(){shown+=50;renderList()});
+  $('gtabs').addEventListener('click',function(e){var g=e.target.getAttribute('data-g');if(!g)return;sigGu=g;renderSig()});
   $('cmore').addEventListener('click',function(){cmpAll=!cmpAll;renderCmp()});
   $('legend').addEventListener('click',function(e){var b=e.target.closest('.yb');if(!b)return;var y=+b.getAttribute('data-y');
     hiYear=(hiYear===y)?null:y; if(hiYear){fy=String(y);fm='all';shown=30} renderChart(rowsInPeriod()); renderList()});
@@ -611,10 +720,10 @@ h2 em{font-style:normal;font-size:16px}
   var rt; window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){if(DATA){renderChart(rowsInPeriod());try{renderJeonse();renderCmp()}catch(e){}}},150)});
 
   fetch('data/watch/sinsung.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(j){
-    DATA={mine:j.mine||74000,apt:j.apt,rows:j.rows.map(function(x){return {d:x[0],a:x[1],f:x[2],p:x[3],dong:x[4],g:x[5]}}),rent:(j.rent||[]).map(function(x){return {d:x[0],a:x[1],f:x[2],dep:x[3],mr:x[4],ct:x[5],term:x[6]}}),near:j.near||{},gu:j.gu||{},gus:j.gus||null};
+    DATA={mine:j.mine||74000,apt:j.apt,rows:j.rows.map(function(x){return {d:x[0],a:x[1],f:x[2],p:x[3],dong:x[4],g:x[5]}}),rent:(j.rent||[]).map(function(x){return {d:x[0],a:x[1],f:x[2],dep:x[3],mr:x[4],ct:x[5],term:x[6]}}),near:j.near||{},gu:j.gu||{},gus:j.gus||null,tops:j.tops||null};
     $('sub').textContent='국토부 실거래가 · '+j.updated+' 수집 · 5년간 '+j.rows.length+'건';
     render();
-    [renderNow,renderTrend,renderJeonse,renderCmp].forEach(function(f){try{f()}catch(e){console.error(e)}});
+    [renderNow,renderTrend,renderJeonse,renderCmp,renderSig].forEach(function(f){try{f()}catch(e){console.error(e)}});
   }).catch(function(e){$('sub').innerHTML='<span class="err">자료를 아직 받지 못했습니다('+e.message+'). 내일 아침 자동 수집 뒤 다시 열어 주세요.</span>'});
 })();
 </script>
