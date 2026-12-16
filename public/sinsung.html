@@ -86,6 +86,7 @@ tr.me td{font-weight:700;background:var(--grid)}
 .outlook ul,.outlook ol{margin:0;padding:0;list-style:none}
 .outlook li{display:grid;grid-template-columns:auto 1fr;column-gap:.35em;font-size:13.5px;margin:6px 0;word-break:keep-all;letter-spacing:-.02em}
 .outlook li b{font-weight:600;white-space:nowrap}
+.outlook ul:not(.check) li{display:block}.outlook ul:not(.check) li b{display:block;margin-bottom:2px;color:#14857a}
 .outlook a{color:var(--s1);font-size:12px;white-space:nowrap}
 .outlook .date{font-size:12px;font-weight:400;color:var(--ink2);margin-left:6px}
 .outlook ol.tl li{grid-template-columns:6.2em 1fr}
@@ -97,6 +98,7 @@ tr.me td{font-weight:700;background:var(--grid)}
 
 .info p{margin:4px 0;display:grid;grid-template-columns:4.6em 1fr;column-gap:.35em;word-break:keep-all;font-size:13.5px;letter-spacing:-.03em}
 .info p b{font-weight:500;color:var(--ink2);white-space:nowrap;text-align:right}
+.nw{font-style:normal;white-space:nowrap}
 .info .nw{font-style:normal;white-space:nowrap}
 .info p.mine{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
 .info p.mine span{font-weight:600}
@@ -201,10 +203,10 @@ h2 em{font-style:normal;font-size:16px}
 
   <div class="card" id="sec-cmp">
     <h2><em>🗺️</em>주변 단지·원미구와 비교</h2>
-    <p class="hint">같은 상동 생활권(지번 515~560번지) 단지들과 원미구 전체를 3.3㎡당 가격으로 비교합니다.</p>
+    <p class="hint">같은 상동 생활권의 2002~2003년 준공 마을 단지(라일락·진달래·다정한·행복한·푸른마을)와 원미구 전체를 3.3㎡당 가격으로 비교합니다. 우리 단지는 전 세대가 소형이라 3.3㎡당 가격이 높게 나오는 편입니다.</p>
     <div class="legend" id="clegend"></div>
     <div class="mini" id="cchart"><div class="tip"></div></div>
-    <h3>최근 1년 단지별 (59㎡대 중위)</h3>
+    <h3>최근 1년 단지별 3.3㎡당 가격</h3>
     <div class="scroll"><table id="ctable"></table></div>
   </div>
 
@@ -213,16 +215,16 @@ h2 em{font-style:normal;font-size:16px}
     <div id="trendbox"></div>
     <h3>가격을 받칠 수 있는 요인</h3>
     <ul>
-      <li><b>영상문화단지 개발 :</b><span>단지 옆 옛 영상문화단지 부지에 AI·콘텐츠 중심 콤팩트시티를 2028년부터 추진한다고 부천시가 2026년 11월 발표했습니다. 다만 이 사업은 협약 연장이 거듭됐고 2024년에는 좌초 위기 보도도 있어, 일정은 지켜봐야 합니다. <a href="https://news.tf.co.kr/read/ogmeta/2384176.htm" target="_blank" rel="noopener">더팩트</a> · <a href="https://www.localnaeil.com/News/View/655049" target="_blank" rel="noopener">내일신문</a> · <a href="https://dealsite.co.kr/articles/130062" target="_blank" rel="noopener">딜사이트</a></span></li>
-      <li><b>GTX-B :</b><span>부천종합운동장역 정차, 2031년 개통 목표로 공사 중입니다. 상동에서는 7호선으로 갈아타는 간접 효과입니다. <a href="https://biz.sbs.co.kr/amp/article/20000340343" target="_blank" rel="noopener">SBS Biz</a> · <a href="https://www.segye.com/newsView/20260430521128" target="_blank" rel="noopener">세계일보</a></span></li>
-      <li><b>원미구 상승 흐름 :</b><span>KB 조사로 원미구 아파트값은 2025년 11월부터 2026년 8월까지 39주 연속 올랐고, 부동산원 조사로 11월 첫째 주에도 주간 0.40% 올랐습니다. <a href="https://www.dt.co.kr/article/12081902" target="_blank" rel="noopener">디지털타임스</a> · <a href="https://newsis.com/view/NISX20261111_0003864382" target="_blank" rel="noopener">뉴시스</a></span></li>
-      <li><b>초품아 :</b><span>석천초가 단지 안에 있어 초등 자녀 수요가 꾸준한 편입니다.</span></li>
+      <li><b>영상문화단지 개발</b><span>단지 옆 옛 영상문화단지 부지에 AI·콘텐츠 중심 콤팩트시티를 2028년부터 추진한다고 부천시가 2026년 11월 발표했습니다. 다만 이 사업은 협약 연장이 거듭됐고 2024년에는 좌초 위기 보도도 있어, 일정은 지켜봐야 합니다. <a href="https://news.tf.co.kr/read/ogmeta/2384176.htm" target="_blank" rel="noopener">더팩트</a> · <a href="https://www.localnaeil.com/News/View/655049" target="_blank" rel="noopener">내일신문</a> · <a href="https://dealsite.co.kr/articles/130062" target="_blank" rel="noopener">딜사이트</a></span></li>
+      <li><b>GTX-B</b><span>부천종합운동장역 정차, 2031년 개통 목표로 공사 중입니다. 상동에서는 7호선으로 갈아타는 간접 효과입니다. <a href="https://biz.sbs.co.kr/amp/article/20000340343" target="_blank" rel="noopener">SBS Biz</a> · <a href="https://www.segye.com/newsView/20260430521128" target="_blank" rel="noopener">세계일보</a></span></li>
+      <li><b>원미구 상승 흐름</b><span>KB 조사로 원미구 아파트값은 2025년 11월부터 2026년 8월까지 39주 연속 올랐고, 부동산원 조사로 11월 첫째 주에도 주간 0.40% 올랐습니다. <a href="https://www.dt.co.kr/article/12081902" target="_blank" rel="noopener">디지털타임스</a> · <a href="https://newsis.com/view/NISX20261111_0003864382" target="_blank" rel="noopener">뉴시스</a></span></li>
+      <li><b>초품아</b><span>석천초가 단지 안에 있어 초등 자녀 수요가 꾸준한 편입니다.</span></li>
     </ul>
     <h3>부담이 될 수 있는 요인</h3>
     <ul>
-      <li><b>대규모 공급 :</b><span>3기 신도시 부천대장(약 1만 9천 가구)이 2026~2027년 본격 분양 예정이고, 부천시는 2035년까지 14만 7천 가구 공급 계획을 내놨습니다. <a href="https://www.metroseoul.co.kr/article/20260105500023" target="_blank" rel="noopener">메트로신문</a> · <a href="https://www.heraldk.com/article/2026032523342539371" target="_blank" rel="noopener">헤럴드경제</a></span></li>
-      <li><b>연식·용적률 :</b><span>25년차에 용적률 209%라 일반 재건축 사업성은 높지 않은 편입니다. 중동 1기 신도시 정비기본계획(중·상동 일원, 기준용적률 350%)에 이 단지가 포함되는지 여부가 장기 가치의 변수입니다. <a href="https://bucheon.go.kr/site/homepage/menu/viewMenu?menuid=173002001003" target="_blank" rel="noopener">부천시</a></span></li>
-      <li><b>규제 가능성 :</b><span>원미구 등 경기 비규제지역 12곳의 상승률이 규제지역 지정 기준선을 넘었다는 분석이 나왔습니다. 조정대상지역 등으로 지정되면 대출·세금 조건이 달라질 수 있습니다. <a href="https://newsis.com/view/NISX20261111_0003864382" target="_blank" rel="noopener">뉴시스</a></span></li>
+      <li><b>대규모 공급</b><span>3기 신도시 부천대장(약 1만 9천 가구)이 2026~2027년 본격 분양 예정이고, 부천시는 2035년까지 14만 7천 가구 공급 계획을 내놨습니다. <a href="https://www.metroseoul.co.kr/article/20260105500023" target="_blank" rel="noopener">메트로신문</a> · <a href="https://www.heraldk.com/article/2026032523342539371" target="_blank" rel="noopener">헤럴드경제</a></span></li>
+      <li><b>연식·용적률</b><span>25년차에 용적률 209%라 일반 재건축 사업성은 높지 않은 편입니다. 중동 1기 신도시 정비기본계획(중·상동 일원, 기준용적률 350%)에 이 단지가 포함되는지 여부가 장기 가치의 변수입니다. <a href="https://bucheon.go.kr/site/homepage/menu/viewMenu?menuid=173002001003" target="_blank" rel="noopener">부천시</a></span></li>
+      <li><b>규제 가능성</b><span>원미구 등 경기 비규제지역 12곳의 상승률이 규제지역 지정 기준선을 넘었다는 분석이 나왔습니다. 조정대상지역 등으로 지정되면 대출·세금 조건이 달라질 수 있습니다. <a href="https://newsis.com/view/NISX20261111_0003864382" target="_blank" rel="noopener">뉴시스</a></span></li>
     </ul>
     <h3>지켜볼 일정</h3>
     <ol class="tl">
@@ -236,7 +238,7 @@ h2 em{font-style:normal;font-size:16px}
     <h3>매수자 확인할 것</h3>
     <ul class="check">
       <li>잔금 전 원미구 규제지역 지정 여부와 주담대 한도 영향</li>
-      <li>토지거래허가구역 대상 여부 (부천시 고시 제2026-1362호, 문의 032-625-4941)</li>
+      <li>토지거래허가구역 대상 여부 (<i class="nw">부천시 고시 제2026-1362호</i>, <i class="nw">문의 032-625-4941</i>)</li>
       <li>잔금일 등기부등본 권리관계 재확인</li>
       <li>노후계획도시 정비 대상 범위에 단지가 포함되는지 (부천시 주거정비과)</li>
     </ul>
@@ -433,7 +435,7 @@ h2 em{font-style:normal;font-size:16px}
   function qOf(d){return d.slice(0,4)+'-Q'+(Math.floor((+d.slice(5,7)-1)/3)+1)}
   function qTime(q){var y=+q.slice(0,4),n=+q.slice(6);return new Date(y,(n-1)*3+1,15).getTime()}
   function qLabel(q){return "'"+q.slice(2,4)+' '+q.slice(6)+'분기'}
-  function nearOk(k){var jb=(DATA.near[k].jb||'').split('-')[0];var n=+jb;return n>=515&&n<=560}
+  function nearOk(k){return /^(라일락마을|진달래마을|다정한마을|행복한마을|푸른마을)/.test(k)}
 
   // 작은 선 그래프(한 축): series=[{name,color,pts:[[t,v,label]]}]
   function lineChart(host,series,fmt,legendEl){
@@ -530,9 +532,9 @@ h2 em{font-style:normal;font-size:16px}
     function cnt(k,qq){return qq.reduce(function(a,q){var v=DATA.near[k].q[q];return a+(v?v[0]:0)},0)}
     var rowsT=(mineK?[mineK]:[]).concat(nearK).map(function(k){return {k:k,n:cnt(k,last4),a:agg(k,last4,1),py:agg(k,last4,2),py0:agg(k,prev4,2),by:DATA.near[k].by}})
       .filter(function(o){return o.n>=3&&o.py}).sort(function(a,b){return b.py-a.py});
-    $('ctable').innerHTML='<tr><th>단지</th><th>준공</th><th>건수</th><th>59㎡대</th><th>3.3㎡당</th><th>1년</th></tr>'+rowsT.map(function(o){
+    $('ctable').innerHTML='<tr><th>단지</th><th>건수</th><th>3.3㎡당(만)</th><th>1년 변동</th></tr>'+rowsT.map(function(o){
       var name=o.k.split('|')[0].replace(/^라일락마을/,'라일락').replace(/\(([^)]*)\)/,' $1');
-      return '<tr'+(o.k===mineK?' class="me"':'')+'><td>'+name+'</td><td>'+(o.by||'-')+'</td><td>'+o.n+'</td><td>'+(o.a?eokShort(o.a):'-')+'</td><td>'+o.py.toLocaleString('ko-KR')+'</td><td>'+pctTxt(pct(o.py,o.py0))+'</td></tr>'}).join('');
+      return '<tr'+(o.k===mineK?' class="me"':'')+'><td>'+name+'</td><td>'+o.n+'</td><td>'+o.py.toLocaleString('ko-KR')+'</td><td>'+pctTxt(pct(o.py,o.py0))+'</td></tr>'}).join('');
   }
 
   /* ---------- 데이터로 본 흐름 ---------- */
