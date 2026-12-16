@@ -61,18 +61,36 @@ th:first-child,td:first-child{text-align:left}
 .note p b{font-weight:500;white-space:nowrap}
 [hidden]{display:none!important}
 .err{color:var(--up)}
+.info p{margin:4px 0;display:grid;grid-template-columns:4.6em 1fr;column-gap:.35em;word-break:keep-all;font-size:13.5px;letter-spacing:-.03em}
+.info p b{font-weight:500;color:var(--ink2);white-space:nowrap;text-align:right}
+.info .nw{font-style:normal;white-space:nowrap}
+.info p.mine{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.info p.mine span{font-weight:600}
 .filt{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px}
 .filt select{font:inherit;font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 26px 6px 10px;appearance:none;-webkit-appearance:none;
   background-image:linear-gradient(45deg,transparent 50%,var(--ink2) 50%),linear-gradient(135deg,var(--ink2) 50%,transparent 50%);background-position:calc(100% - 14px) 50%,calc(100% - 9px) 50%;background-size:5px 5px;background-repeat:no-repeat}
 #fsum{font-size:13px;color:var(--ink2);white-space:nowrap;letter-spacing:-.02em}
-#yearly tr.y{cursor:pointer}#yearly tr.y:hover td{background:var(--grid)}
-#yearly tr.on td{font-weight:700}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>상동 라일락마을 신성미소지움</h1>
   <p class="sub" id="sub">실거래가 불러오는 중…</p>
+
+  <div class="card info">
+    <h2>단지 정보</h2>
+    <p><b>주소 :</b><span>경기도 부천시 원미구 도약로 36 <i class="nw">(상동 525-3)</i></span></p>
+    <p><b>입주 :</b><span>2002년 11월 15일 사용승인 <i class="nw">(25년차)</i></span></p>
+    <p><b>규모 :</b><span>10개동 · 955세대 · 최고 25층 · 계단식</span></p>
+    <p><b>면적 :</b><span>전 세대 전용 60㎡ 이하 <i class="nw">(59.96㎡ · 59.88㎡, 26~27평)</i></span></p>
+    <p><b>용적률 :</b><span>209% (건폐율 15%)</span></p>
+    <p><b>난방 :</b><span>지역난방 · 위탁관리</span></p>
+    <p><b>사업주체 :</b><span>한국토지주택공사(LH) · 신성건설 <i class="nw">(공동주택관리시스템 표기)</i></span></p>
+    <p><b>학교 :</b><span>석천초(단지 안) · 석천중 · 중원고</span></p>
+    <p><b>교통 :</b><span>7호선 상동역 도보 10분대</span></p>
+    <p><b>관리비 :</b><span>세대 평균 약 24만원 <i class="nw">(2026년 9월, 60㎡ 기준)</i></span></p>
+    <p class="mine"><b>내 집 :</b><span><i class="nw">2315동 26A (전용 59.96㎡)</i> · <i class="nw">매수가 7억 4,000만</i> · <i class="nw">잔금 2027.04.20</i></span></p>
+  </div>
 
   <div class="bar">
     <div class="seg" id="period">
@@ -90,7 +108,6 @@ th:first-child,td:first-child{text-align:left}
     <div id="chart"><div class="tip" id="tip"></div></div>
   </div>
 
-  <div class="card"><h2>연도별 요약</h2><div class="scroll"><table id="yearly"></table></div></div>
   <div class="card" id="listcard"><h2>거래 내역</h2>
     <div class="filt"><select id="fy" aria-label="연도"></select><select id="fm" aria-label="월"></select><span id="fsum"></span></div>
     <div class="scroll"><table id="list"></table></div><button class="more" id="more" hidden>더 보기</button></div>
@@ -238,15 +255,6 @@ th:first-child,td:first-child{text-align:left}
   }
   function niceStep(x){var p=Math.pow(10,Math.floor(Math.log10(x))),f=x/p;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p}
 
-  function renderYearly(){
-    var all=DATA.rows.filter(areaOk), by={};
-    all.forEach(function(r){(by[r.d.slice(0,4)]=by[r.d.slice(0,4)]||[]).push(r.p)});
-    var ys=Object.keys(by).sort().reverse().slice(0,6);
-    $('yearly').innerHTML='<tr><th>연도 (누르면 내역 보기)</th><th>건수</th><th>평균</th><th>최고</th><th>최저</th></tr>'+ys.map(function(y){
-      var a=by[y], av=Math.round(a.reduce(function(s,x){return s+x},0)/a.length);
-      return '<tr class="y'+(String(fy)===y?' on':'')+'" data-y="'+y+'"><td>'+y+'</td><td>'+a.length+'</td><td>'+eokShort(av)+'</td><td>'+eokShort(Math.max.apply(null,a))+'</td><td>'+eokShort(Math.min.apply(null,a))+'</td></tr>'}).join('');
-  }
-
   function listRows(){
     return DATA.rows.filter(function(r){return areaOk(r)&&(fy==='all'||r.d.slice(0,4)===String(fy))&&(fm==='all'||r.d.slice(5,7)===fm)});
   }
@@ -275,17 +283,16 @@ th:first-child,td:first-child{text-align:left}
   function render(){
     setPressed('period','data-y',years); setPressed('area','data-a',area);
     var rs=rowsInPeriod();
-    renderStats(rs); renderChart(rs); renderYearly(); renderList();
+    renderStats(rs); renderChart(rs); renderList();
   }
 
   $('period').addEventListener('click',function(e){var y=e.target.getAttribute('data-y');if(!y)return;years=+y;shown=30;store('ss_years',y);render()});
   $('area').addEventListener('click',function(e){var a=e.target.getAttribute('data-a');if(!a)return;area=a;shown=30;store('ss_area',a);render()});
   $('more').addEventListener('click',function(){shown+=50;renderList()});
   $('legend').addEventListener('click',function(e){var b=e.target.closest('.yb');if(!b)return;var y=+b.getAttribute('data-y');
-    hiYear=(hiYear===y)?null:y; if(hiYear){fy=String(y);fm='all';shown=30} renderChart(rowsInPeriod()); renderYearly(); renderList()});
-  $('fy').addEventListener('change',function(){fy=this.value;fm='all';shown=30;renderYearly();renderList()});
+    hiYear=(hiYear===y)?null:y; if(hiYear){fy=String(y);fm='all';shown=30} renderChart(rowsInPeriod()); renderList()});
+  $('fy').addEventListener('change',function(){fy=this.value;fm='all';shown=30;renderList()});
   $('fm').addEventListener('change',function(){fm=this.value;shown=30;renderList()});
-  $('yearly').addEventListener('click',function(e){var tr=e.target.closest('tr.y');if(!tr)return;fy=tr.getAttribute('data-y');fm='all';shown=30;renderYearly();renderList();$('listcard').scrollIntoView({behavior:'smooth',block:'start'})});
   var rt; window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){if(DATA)renderChart(rowsInPeriod())},150)});
 
   fetch('data/watch/sinsung.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(j){
