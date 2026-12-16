@@ -140,6 +140,16 @@ h2 em{font-style:normal;font-size:16px}
 .outlook ol.tl li,.outlook ul.check li{background:none;padding:2px 0}
 .rets .ri.on{outline-color:#14857a}
 .info{background:var(--card)}
+.chartcard{padding-bottom:10px}
+.chead{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin:-2px 0 6px}
+.chead .cv{font-size:26px;font-weight:800;letter-spacing:-.03em;color:#14857a;white-space:nowrap}
+.chead .cm{font-size:12px;color:var(--ink2);padding-bottom:5px;white-space:nowrap;letter-spacing:-.03em}
+.chip{display:inline-block;border-radius:999px;padding:2px 8px;font-weight:700;margin-right:6px;font-size:12px}
+.chip.u{background:rgba(200,55,45,.1);color:var(--up)}.chip.d{background:rgba(30,134,87,.12);color:var(--down)}
+.chartcard .legend{margin-top:8px;justify-content:center}
+#ctable td:first-child,#ctable th:first-child{width:2.4em;text-align:center;color:var(--ink2)}
+#ctable td:nth-child(2),#ctable th:nth-child(2){text-align:left}
+#gtable small{color:var(--ink2);font-weight:400}
 </style>
 </head>
 <body>
@@ -187,9 +197,11 @@ h2 em{font-style:normal;font-size:16px}
 
   <div class="card"><h2><em>📈</em>매매 실거래</h2><div class="stats" id="stats"></div><div class="rets" id="rets"></div></div>
 
-  <div class="card">
-    <div class="legend" id="legend"></div>
+  <div class="card chartcard">
+    <h2><em>📊</em>가격 추이</h2>
+    <div class="chead" id="chead"></div>
     <div id="chart"><div class="tip" id="tip"></div></div>
+    <div class="legend" id="legend"></div>
   </div>
 
   <div class="card" id="sec-jeonse">
@@ -202,12 +214,15 @@ h2 em{font-style:normal;font-size:16px}
   </div>
 
   <div class="card" id="sec-cmp">
-    <h2><em>🗺️</em>주변 단지·원미구와 비교</h2>
-    <p class="hint">같은 상동 생활권의 2002~2003년 준공 마을 단지(라일락·진달래·다정한·행복한·푸른마을)와 원미구 전체를 3.3㎡당 가격으로 비교합니다. 우리 단지는 전 세대가 소형이라 3.3㎡당 가격이 높게 나오는 편입니다.</p>
+    <h2><em>🗺️</em>주변 단지·부천 구별 비교</h2>
+    <p class="hint">같은 상동 생활권의 2002~2003년 준공 마을 단지(라일락·진달래·다정한·행복한·푸른마을), 그리고 부천 원미구·소사구·오정구를 최근 3년 3.3㎡당 가격으로 비교합니다. 우리 단지는 전 세대가 소형이라 3.3㎡당 가격이 높게 나오는 편입니다.</p>
     <div class="legend" id="clegend"></div>
     <div class="mini" id="cchart"><div class="tip"></div></div>
+    <h3>부천 구별 (최근 1년)</h3>
+    <div class="scroll"><table id="gtable"></table></div>
     <h3>최근 1년 단지별 3.3㎡당 가격</h3>
     <div class="scroll"><table id="ctable"></table></div>
+    <button class="more" id="cmore" hidden>나머지 단지 더 보기</button>
   </div>
 
   <div class="card outlook" id="sec-out">
@@ -318,8 +333,8 @@ h2 em{font-style:normal;font-size:16px}
   function yearColor(y){var dark=matchMedia('(prefers-color-scheme: dark)').matches, i=(((y-2026)%6)+6)%6; return (dark?YC_D:YC_L)[i]}
   function renderChart(rs){
     var host=$('chart'), old=host.querySelector('svg'); if(old) old.remove();
-    var W=Math.max(320,host.clientWidth||600), H=Math.round(Math.min(400,Math.max(260,W*0.62)));
-    var m={l:44,r:12,t:26,b:26}, iw=W-m.l-m.r, ih=H-m.t-m.b;
+    var W=Math.max(320,host.clientWidth||600), H=Math.round(Math.min(470,Math.max(300,W*0.88)));
+    var m={l:40,r:10,t:18,b:26}, iw=W-m.l-m.r, ih=H-m.t-m.b;
     var card=cssVar('--card'), grid=cssVar('--grid'), ink=cssVar('--ink'), ink2=cssVar('--ink2'), ref=cssVar('--ref');
     var now=new Date(), t1=now.getTime(), t0=new Date(now.getFullYear(),now.getMonth()-years,now.getDate()).getTime();
     var ps=rs.map(function(r){return r.p}).concat([DATA.mine]);
@@ -334,14 +349,9 @@ h2 em{font-style:normal;font-size:16px}
     for(var yy=new Date(t0).getFullYear(); yy<=now.getFullYear(); yy++){
       var a=Math.max(t0,new Date(yy,0,1).getTime()), b=Math.min(t1,new Date(yy+1,0,1).getTime()); if(b<=a) continue;
       var xa=X(a), xb=X(b); yearsShown.push(yy);
-      if(yy%2===0) h+='<rect x="'+xa+'" y="'+m.t+'" width="'+(xb-xa)+'" height="'+ih+'" fill="'+grid+'" opacity=".55"/>';
-      if(xb-xa>34){
-        var lx=(xa+xb)/2, op=(hiYear&&hiYear!==yy)?'.35':'1';
-        h+='<g opacity="'+op+'"><circle cx="'+(lx-19)+'" cy="'+(m.t-10)+'" r="4" fill="'+yearColor(yy)+'"/>'+
-           '<text x="'+(lx-11)+'" y="'+(m.t-6)+'" font-size="11.5" font-weight="600" fill="'+ink2+'">'+(xb-xa>60?yy+'년':String(yy).slice(2)+'년')+'</text></g>';
-      }
+      if(yy%2===0) h+='<rect x="'+xa+'" y="'+m.t+'" width="'+(xb-xa)+'" height="'+ih+'" fill="'+grid+'" opacity=".45"/>';
     }
-    for(var v=y0;v<=y1+1;v+=step){h+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="'+grid+'"/>'+
+    for(var v=y0;v<=y1+1;v+=step){h+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="'+ink2+'" stroke-opacity=".18" stroke-dasharray="2 4"/>'+
       '<text x="'+(m.l-6)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="11" fill="'+ink2+'">'+(v/10000).toFixed(step<10000?1:0)+'억</text>'}
     // x 눈금: 1년은 분기, 그 외는 반기
     for(var yy2=new Date(t0).getFullYear(); yy2<=now.getFullYear(); yy2++){
@@ -352,32 +362,51 @@ h2 em{font-style:normal;font-size:16px}
       });
     }
     // 내 매수가
-    h+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+Y(DATA.mine)+'" y2="'+Y(DATA.mine)+'" stroke="'+ref+'" stroke-width="1.5" stroke-dasharray="5 4"/>'+
-       '<text x="'+(m.l+5)+'" y="'+(Y(DATA.mine)-6)+'" font-size="11" font-weight="600" fill="'+ink2+'" stroke="'+card+'" stroke-width="4" paint-order="stroke" stroke-linejoin="round">내 매수가 7.4억</text>';
+    var TEAL='#14857a';
+    h+='<defs><linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+TEAL+'" stop-opacity=".30"/><stop offset="1" stop-color="'+TEAL+'" stop-opacity="0"/></linearGradient></defs>';
+    var yMine=Y(DATA.mine);
+    h+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+yMine+'" y2="'+yMine+'" stroke="'+ink+'" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="6 5"/>';
     svg.innerHTML=h;
     // 점(거래 1건): 색=연도, 모양 ●=59.96㎡ ◆=59.88㎡, 속 빈 것=1~3층
     var dots=[];
     rs.slice().sort(function(a,b){return a.d.localeCompare(b.d)}).forEach(function(r){
       var yr=+r.d.slice(0,4), col=yearColor(yr), cx=X(new Date(r.d+'T12:00:00').getTime()), cy=Y(r.p), low=r.f!=null&&r.f<=3, main=isMain(r.a);
       var el;
-      if(main){el=document.createElementNS(ns,'circle');el.setAttribute('cx',cx);el.setAttribute('cy',cy);el.setAttribute('r',4.2)}
+      if(main){el=document.createElementNS(ns,'circle');el.setAttribute('cx',cx);el.setAttribute('cy',cy);el.setAttribute('r',3.8)}
       else{el=document.createElementNS(ns,'rect');el.setAttribute('x',cx-3.6);el.setAttribute('y',cy-3.6);el.setAttribute('width',7.2);el.setAttribute('height',7.2);el.setAttribute('transform','rotate(45 '+cx+' '+cy+')')}
-      el.setAttribute('fill',low?card:col); el.setAttribute('stroke',low?col:card); el.setAttribute('stroke-width',low?2:1.5);
-      if(hiYear&&hiYear!==yr) el.setAttribute('opacity','.15');
+      el.setAttribute('fill',low?card:col); el.setAttribute('stroke',low?col:card); el.setAttribute('stroke-width',low?1.8:1.2);
+      el.setAttribute('opacity',hiYear?(hiYear===yr?'.95':'.1'):'.6');
       svg.appendChild(el); dots.push({x:cx,y:cy,r:r,yr:yr});
     });
     // 추세선: 분기별 중위(59.96㎡ 기준, 전체 면적 선택 시에도 59.96㎡만)
     var base=rs.filter(function(r){return area==='59.88'?true:isMain(r.a)}), byQ={};
     base.forEach(function(r){var q=r.d.slice(0,4)+'-'+(Math.floor((+r.d.slice(5,7)-1)/3));(byQ[q]=byQ[q]||[]).push(r.p)});
     var pts=Object.keys(byQ).sort().map(function(k){var y=+k.slice(0,4),q=+k.slice(5);return [X(new Date(y,q*3+1,15).getTime()),Y(median(byQ[k]))]}).filter(function(p){return p[0]>=m.l&&p[0]<=W-m.r});
+    var qv=Object.keys(byQ).sort().map(function(k){return median(byQ[k])});
+    function pill(x,y,txt,bg,fg,anchorRight){var w=txt.length*7.2+14,xx=anchorRight?x-w:x;xx=Math.max(m.l,Math.min(W-m.r-w,xx));
+      return '<g><rect x="'+xx+'" y="'+(y-11)+'" width="'+w+'" height="22" rx="11" fill="'+bg+'"/><text x="'+(xx+w/2)+'" y="'+(y+4)+'" text-anchor="middle" font-size="11.5" font-weight="700" fill="'+fg+'">'+txt+'</text></g>'}
+    var g=document.createElementNS(ns,'g'), gh='';
     if(pts.length>1){
       var pl=pts.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' ');
-      var g=document.createElementNS(ns,'g');
-      g.innerHTML='<polyline fill="none" stroke="'+card+'" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" opacity=".9" points="'+pl+'"/>'+
-        '<polyline fill="none" stroke="'+ink+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="'+pl+'"/>';
-      svg.appendChild(g);
+      gh+='<polygon fill="url(#gArea)" points="'+pts[0][0].toFixed(1)+','+(m.t+ih)+' '+pl+' '+pts[pts.length-1][0].toFixed(1)+','+(m.t+ih)+'"/>';
+      gh+='<polyline fill="none" stroke="'+card+'" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" points="'+pl+'"/>'+
+          '<polyline fill="none" stroke="'+TEAL+'" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" points="'+pl+'"/>';
+      pts.slice(0,-1).forEach(function(p){gh+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3" fill="'+card+'" stroke="'+TEAL+'" stroke-width="2"/>'});
+      var e=pts[pts.length-1];
+      gh+='<circle cx="'+e[0]+'" cy="'+e[1]+'" r="10" fill="'+TEAL+'" opacity=".18"/><circle cx="'+e[0]+'" cy="'+e[1]+'" r="5.5" fill="'+TEAL+'" stroke="'+card+'" stroke-width="2.5"/>';
+      gh+=pill(e[0]-12,e[1]-(e[1]-m.t>40?24:-26),eok(qv[qv.length-1]),TEAL,'#fff',true);
     }
+    // 최고가 표시
+    if(rs.length){var mx=rs.reduce(function(a,b){return b.p>a.p?b:a});var mxX=X(new Date(mx.d+'T12:00:00').getTime()),mxY=Y(mx.p);
+      gh+='<circle cx="'+mxX+'" cy="'+mxY+'" r="7" fill="none" stroke="'+cssVar('--up')+'" stroke-width="1.8"/>';
+      if(Math.abs(mxY-(pts.length?pts[pts.length-1][1]:0))>18||mxX<W-110) gh+=pill(mxX-10,Math.max(m.t+12,mxY-18),'최고 '+eokShort(mx.p),cssVar('--card'),cssVar('--up'),true).replace('<rect','<rect stroke="'+cssVar('--up')+'" stroke-width="1.2"');}
+    // 내 매수가 라벨
+    gh+=pill(m.l+2,yMine+(yMine-m.t>30?-14:14),'내 매수가 7.4억',ink,card,false);
+    g.innerHTML=gh; svg.appendChild(g);
     host.appendChild(svg);
+    if(qv.length){var lastQ=qv[qv.length-1],firstQ=qv[0],cg=(lastQ-firstQ)/firstQ*100;
+      $('chead').innerHTML='<div class="cv">'+eok(lastQ)+'</div><div class="cm"><span class="chip '+(cg>=0?'u':'d')+'">'+(cg>=0?'▲ ':'▼ ')+Math.abs(cg).toFixed(1)+'%</span>'+perLabel(years)+' 전 분기 대비 · 최근 분기 중위</div>';}
+    else $('chead').innerHTML='';
     // 툴팁
     var tip=$('tip');
     function move(ev){
@@ -397,7 +426,7 @@ h2 em{font-style:normal;font-size:16px}
     var lg=yearsShown.filter(function(y){return hasY[y]}).map(function(y){return '<button class="yb'+(hiYear===y?' on':'')+(hiYear&&hiYear!==y?' off':'')+'" data-y="'+y+'"><i style="background:'+yearColor(y)+'"></i>'+y+'</button>'}).join('');
     lg+='<span class="sep"></span>';
     if(area==='all') lg+='<span><i></i>59.96㎡</span><span><i class="dia"></i>59.88㎡</span>';
-    lg+='<span><i class="hollow"></i>1~3층</span><span><i class="line"></i>분기 중위</span><span><i class="dash"></i>내 매수가</span>';
+    lg+='<span><i class="hollow"></i>1~3층</span><span><i class="line" style="border-top-color:#14857a"></i>분기 중위</span><span><i class="dash"></i>내 매수가</span>';
     $('legend').innerHTML=lg;
   }
   function niceStep(x){var p=Math.pow(10,Math.floor(Math.log10(x))),f=x/p;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p}
@@ -515,26 +544,41 @@ h2 em{font-style:normal;font-size:16px}
   }
 
   /* ---------- 주변 비교 ---------- */
+  var cmpAll=false;
   function renderCmp(){
-    var c1=cssVar('--s1'),c2=cssVar('--s2'),c3=cssVar('--s3');
+    var dark=matchMedia('(prefers-color-scheme: dark)').matches;
+    var C=dark?['#338ced','#e76624','#00a888','#d28e05','#e24d8b']:['#257de0','#f47230','#00b894','#f2a600','#ee7fac'];
     var mineK=Object.keys(DATA.near).filter(function(k){return k.indexOf(DATA.apt+'|')===0})[0];
     var qs={};Object.keys(DATA.near).forEach(function(k){Object.keys(DATA.near[k].q).forEach(function(q){qs[q]=1})});
-    qs=Object.keys(qs).sort();
-    function series(keys){return qs.map(function(q){var s=0,n=0;keys.forEach(function(k){var v=DATA.near[k].q[q];if(v&&v[2]){s+=v[2]*v[0];n+=v[0]}});return n?[qTime(q),Math.round(s/n),qLabel(q),n+'건']:null}).filter(Boolean)}
+    qs=Object.keys(qs).sort(); var q12=qs.slice(-12);
+    function series(keys){return q12.map(function(q){var s=0,n=0;keys.forEach(function(k){var v=DATA.near[k].q[q];if(v&&v[2]){s+=v[2]*v[0];n+=v[0]}});return n?[qTime(q),Math.round(s/n),qLabel(q),n+'건']:null}).filter(Boolean)}
     var nearK=Object.keys(DATA.near).filter(function(k){return k!==mineK&&nearOk(k)});
-    var guQ={};Object.keys(DATA.gu).forEach(function(m){var g=DATA.gu[m];if(!g||!g[1])return;var q=m.slice(0,4)+'-Q'+(Math.floor((+m.slice(4)-1)/3)+1);var o=guQ[q]=guQ[q]||[0,0];o[0]+=g[1]*g[0];o[1]+=g[0]});
-    var gu=Object.keys(guQ).sort().map(function(q){return [qTime(q),Math.round(guQ[q][0]/guQ[q][1]),qLabel(q),guQ[q][1]+'건']});
-    lineChart($('cchart'),[{name:'우리 단지',color:c1,pts:mineK?series([mineK]):[],w:2.5},{name:'상동 인근 단지',color:c2,pts:series(nearK)},{name:'원미구 전체',color:c3,pts:gu}],
-      function(v){return Math.round(v).toLocaleString('ko-KR')+(arguments[1]?'':'만/3.3㎡')},$('clegend'));
-    // 표: 최근 4개 분기 vs 그 전 4개 분기
+    var GUS=DATA.gus&&Object.keys(DATA.gus).length?DATA.gus:{'원미구':DATA.gu};
+    function guQ(src){var o={};Object.keys(src).forEach(function(m){var g=src[m];if(!g||!g[1])return;var q=m.slice(0,4)+'-Q'+(Math.floor((+m.slice(4)-1)/3)+1);var x=o[q]=o[q]||[0,0];x[0]+=g[1]*g[0];x[1]+=g[0]});return o}
+    var ser=[{name:'우리 단지',color:C[0],pts:mineK?series([mineK]):[],w:3},{name:'상동 인근',color:C[1],pts:series(nearK)}];
+    var gi=2, gRows=[];
+    Object.keys(GUS).forEach(function(name){var o=guQ(GUS[name]);var ks=Object.keys(o).sort().filter(function(q){return q12.indexOf(q)>=0});
+      ser.push({name:name,color:C[gi++],pts:ks.map(function(q){return [qTime(q),Math.round(o[q][0]/o[q][1]),qLabel(q),o[q][1]+'건']})});
+      // 표: 최근 4분기 vs 그 전 4분기, 월 거래량
+      var all=Object.keys(o).sort(), l4=all.slice(-4), p4=all.slice(-8,-4);
+      function w(qq){var s=0,n=0;qq.forEach(function(q){s+=o[q][0];n+=o[q][1]});return n?[s/n,n]:[null,0]}
+      var L=w(l4),P=w(p4); gRows.push({name:name,py:L[0],chg:pct(L[0],P[0]),vol:L[1]/12});});
+    lineChart($('cchart'),ser,function(v){return Math.round(v).toLocaleString('ko-KR')+(arguments[1]?'':'만/3.3㎡')},$('clegend'));
+    $('gtable').innerHTML='<tr><th>구</th><th>3.3㎡당(만)</th><th>1년 변동</th><th>월 거래</th></tr>'+gRows.map(function(g){
+      return '<tr'+(g.name==='원미구'?' class="me"':'')+'><td>'+g.name+(g.name==='원미구'?' <small>(우리 구)</small>':'')+'</td><td>'+(g.py?Math.round(g.py).toLocaleString('ko-KR'):'-')+'</td><td>'+pctTxt(g.chg)+'</td><td>'+Math.round(g.vol)+'건</td></tr>'}).join('');
+    // 단지 표: 상위 5개 + 더 보기
     var last4=qs.slice(-4),prev4=qs.slice(-8,-4);
     function agg(k,qq,i){var s=0,n=0;qq.forEach(function(q){var v=DATA.near[k].q[q];if(v&&v[i]){s+=v[i]*(v[0]||1);n+=(v[0]||1)}});return n?Math.round(s/n):null}
     function cnt(k,qq){return qq.reduce(function(a,q){var v=DATA.near[k].q[q];return a+(v?v[0]:0)},0)}
-    var rowsT=(mineK?[mineK]:[]).concat(nearK).map(function(k){return {k:k,n:cnt(k,last4),a:agg(k,last4,1),py:agg(k,last4,2),py0:agg(k,prev4,2),by:DATA.near[k].by}})
+    var rowsT=(mineK?[mineK]:[]).concat(nearK).map(function(k){return {k:k,n:cnt(k,last4),py:agg(k,last4,2),py0:agg(k,prev4,2)}})
       .filter(function(o){return o.n>=3&&o.py}).sort(function(a,b){return b.py-a.py});
-    $('ctable').innerHTML='<tr><th>단지</th><th>건수</th><th>3.3㎡당(만)</th><th>1년 변동</th></tr>'+rowsT.map(function(o){
+    rowsT.forEach(function(o,i){o.rank=i+1});
+    var shownR=cmpAll?rowsT:rowsT.slice(0,5);
+    if(!cmpAll){var me=rowsT.filter(function(o){return o.k===mineK})[0]; if(me&&me.rank>5) shownR=shownR.concat([me]);}
+    $('ctable').innerHTML='<tr><th>순위</th><th>단지</th><th>건수</th><th>3.3㎡당(만)</th><th>1년 변동</th></tr>'+shownR.map(function(o){
       var name=o.k.split('|')[0].replace(/^라일락마을/,'라일락').replace(/\(([^)]*)\)/,' $1');
-      return '<tr'+(o.k===mineK?' class="me"':'')+'><td>'+name+'</td><td>'+o.n+'</td><td>'+o.py.toLocaleString('ko-KR')+'</td><td>'+pctTxt(pct(o.py,o.py0))+'</td></tr>'}).join('');
+      return '<tr'+(o.k===mineK?' class="me"':'')+'><td>'+o.rank+'</td><td>'+name+'</td><td>'+o.n+'</td><td>'+o.py.toLocaleString('ko-KR')+'</td><td>'+pctTxt(pct(o.py,o.py0))+'</td></tr>'}).join('');
+    $('cmore').hidden=rowsT.length<=5; $('cmore').textContent=cmpAll?'상위 5개만 보기':'나머지 '+(rowsT.length-5)+'개 단지 더 보기';
   }
 
   /* ---------- 데이터로 본 흐름 ---------- */
@@ -559,6 +603,7 @@ h2 em{font-style:normal;font-size:16px}
   $('period').addEventListener('click',function(e){var y=e.target.getAttribute('data-y');if(!y)return;years=+y;shown=30;store('ss_mon',y);render()});
   $('area').addEventListener('click',function(e){var a=e.target.getAttribute('data-a');if(!a)return;area=a;shown=30;store('ss_area',a);render()});
   $('more').addEventListener('click',function(){shown+=50;renderList()});
+  $('cmore').addEventListener('click',function(){cmpAll=!cmpAll;renderCmp()});
   $('legend').addEventListener('click',function(e){var b=e.target.closest('.yb');if(!b)return;var y=+b.getAttribute('data-y');
     hiYear=(hiYear===y)?null:y; if(hiYear){fy=String(y);fm='all';shown=30} renderChart(rowsInPeriod()); renderList()});
   $('fy').addEventListener('change',function(){fy=this.value;fm='all';shown=30;renderList()});
@@ -566,7 +611,7 @@ h2 em{font-style:normal;font-size:16px}
   var rt; window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){if(DATA){renderChart(rowsInPeriod());try{renderJeonse();renderCmp()}catch(e){}}},150)});
 
   fetch('data/watch/sinsung.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(j){
-    DATA={mine:j.mine||74000,apt:j.apt,rows:j.rows.map(function(x){return {d:x[0],a:x[1],f:x[2],p:x[3],dong:x[4],g:x[5]}}),rent:(j.rent||[]).map(function(x){return {d:x[0],a:x[1],f:x[2],dep:x[3],mr:x[4],ct:x[5],term:x[6]}}),near:j.near||{},gu:j.gu||{}};
+    DATA={mine:j.mine||74000,apt:j.apt,rows:j.rows.map(function(x){return {d:x[0],a:x[1],f:x[2],p:x[3],dong:x[4],g:x[5]}}),rent:(j.rent||[]).map(function(x){return {d:x[0],a:x[1],f:x[2],dep:x[3],mr:x[4],ct:x[5],term:x[6]}}),near:j.near||{},gu:j.gu||{},gus:j.gus||null};
     $('sub').textContent='국토부 실거래가 · '+j.updated+' 수집 · 5년간 '+j.rows.length+'건';
     render();
     [renderNow,renderTrend,renderJeonse,renderCmp].forEach(function(f){try{f()}catch(e){console.error(e)}});
