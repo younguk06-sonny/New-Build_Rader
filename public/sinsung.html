@@ -186,7 +186,7 @@ h2 em{font-style:normal;font-size:16px}
     <p class="sub" id="sub">실거래가 불러오는 중…</p>
   </header>
 
-  <nav class="jump" id="jump"><a href="#sec-now">한눈에</a><a href="#sec-trade">매매</a><a href="#sec-jeonse">전세</a><a href="#sec-cmp">주변 비교</a><a href="#sec-sig">단지 신호</a><a href="#sec-out">전망</a><a href="#listcard">거래 내역</a></nav>
+  <nav class="jump" id="jump"><a href="#sec-now">한눈에</a><a href="#sec-trade">매매</a><a href="#sec-cmp">주변 비교</a><a href="#sec-sig">단지 신호</a><a href="#sec-out">전망</a><a href="#listcard">거래 내역</a></nav>
   <div class="card info">
     <h2><em>🏠</em>단지 정보</h2>
     <p><b>주소 :</b><span>경기도 부천시 원미구 도약로 36 <i class="nw">(상동 525-3)</i></span></p>
@@ -224,15 +224,6 @@ h2 em{font-style:normal;font-size:16px}
     <div class="chead" id="chead"></div>
     <div id="chart"><div class="tip" id="tip"></div></div>
     <div class="legend" id="legend"></div>
-  </div>
-
-  <div class="card" id="sec-jeonse">
-    <h2><em>🔑</em>전세 흐름</h2>
-    <div class="stats three" id="jstats"></div>
-    <div class="legend" id="jlegend"></div>
-    <div class="mini" id="jchart"><div class="tip"></div></div>
-    <h3>최근 전세·월세 계약</h3>
-    <div class="scroll"><table id="jlist"></table></div>
   </div>
 
   <div class="card" id="sec-cmp">
@@ -717,13 +708,13 @@ h2 em{font-style:normal;font-size:16px}
     hiYear=(hiYear===y)?null:y; if(hiYear){fy=String(y);fm='all';shown=30} renderChart(rowsInPeriod()); renderList()});
   $('fy').addEventListener('change',function(){fy=this.value;fm='all';shown=30;renderList()});
   $('fm').addEventListener('change',function(){fm=this.value;shown=30;renderList()});
-  var rt; window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){if(DATA){renderChart(rowsInPeriod());try{renderJeonse();renderCmp()}catch(e){}}},150)});
+  var rt; window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){if(DATA){renderChart(rowsInPeriod());try{renderCmp()}catch(e){}}},150)});
 
   fetch('data/watch/sinsung.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(j){
     DATA={mine:j.mine||74000,apt:j.apt,rows:j.rows.map(function(x){return {d:x[0],a:x[1],f:x[2],p:x[3],dong:x[4],g:x[5]}}),rent:(j.rent||[]).map(function(x){return {d:x[0],a:x[1],f:x[2],dep:x[3],mr:x[4],ct:x[5],term:x[6]}}),near:j.near||{},gu:j.gu||{},gus:j.gus||null,tops:j.tops||null};
     $('sub').textContent='국토부 실거래가 · '+j.updated+' 수집 · 5년간 '+j.rows.length+'건';
     render();
-    [renderNow,renderTrend,renderJeonse,renderCmp,renderSig].forEach(function(f){try{f()}catch(e){console.error(e)}});
+    [renderNow,renderTrend,renderCmp,renderSig].forEach(function(f){try{f()}catch(e){console.error(e)}});
   }).catch(function(e){$('sub').innerHTML='<span class="err">자료를 아직 받지 못했습니다('+e.message+'). 내일 아침 자동 수집 뒤 다시 열어 주세요.</span>'});
 })();
 </script>
