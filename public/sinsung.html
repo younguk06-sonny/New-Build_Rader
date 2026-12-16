@@ -178,7 +178,7 @@ th:first-child,td:first-child{text-align:left}
       dots.forEach(function(d){var dd=(d.x-px)*(d.x-px)+(d.y-py)*(d.y-py);if(dd<bd){bd=dd;best=d}});
       if(!best||bd>40*40){tip.style.display='none';return}
       var r=best.r;
-      tip.innerHTML='<b>'+eok(r.p)+'</b> ('+diff(r.p)+')<br>'+r.d.replace(/-/g,'.')+' · '+(r.dong?r.dong+'동 · ':'')+r.f+'층 · '+r.a+'㎡'+(r.g?' · '+r.g:'');
+      tip.innerHTML='<b>'+eok(r.p)+'</b> ('+diff(r.p)+')<br>'+r.d.replace(/-/g,'.')+' · '+(r.dong?r.dong+'동 · ':'')+r.f+'층 · '+r.a.toFixed(2)+'㎡'+(r.g?' · '+r.g:'');
       tip.style.display='block';
       var tx=best.x/sx+12, ty=best.y/sx-40; var tw=tip.offsetWidth;
       if(tx+tw>b.width) tx=best.x/sx-tw-12; tip.style.left=Math.max(0,tx)+'px'; tip.style.top=Math.max(0,ty)+'px';
@@ -207,7 +207,7 @@ th:first-child,td:first-child{text-align:left}
     var list=rs.slice(0,shown);
     $('list').innerHTML='<tr><th>계약일</th><th>동</th><th>전용</th><th>층</th><th>거래가</th><th>7.4억 대비(만)</th></tr>'+list.map(function(r){
       var d=r.p-DATA.mine;
-      return '<tr><td>'+r.d.slice(2).replace(/-/g,'.')+'</td><td>'+(r.dong||'-')+'</td><td>'+r.a+'</td><td>'+r.f+'</td><td>'+eok(r.p)+'</td><td class="'+(d>0?'up':d<0?'down':'')+'">'+diff(r.p)+'</td></tr>'}).join('');
+      return '<tr><td>'+r.d.slice(2).replace(/-/g,'.')+'</td><td>'+(r.dong||'-')+'</td><td>'+r.a.toFixed(2)+'</td><td>'+r.f+'</td><td>'+eok(r.p)+'</td><td class="'+(d>0?'up':d<0?'down':'')+'">'+diff(r.p)+'</td></tr>'}).join('');
     $('more').hidden=rs.length<=shown;
   }
 
