@@ -505,3 +505,21 @@ a.pj-name:hover { color: var(--link, var(--accent)); text-decoration: underline;
 .cy-mv { width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; padding: 0; font-size: 14px; line-height: 1; }
 .cy-mv:disabled { opacity: .35; cursor: default; }
 .cy-tot { font-size: 11.5px; color: var(--ink-2); }
+
+/* 대장 아파트 실거래 표: 열 너비 고정, 날짜 가운데·숫자 오른쪽 */
+.ld-deals { table-layout: fixed; width: 100%; }
+.ld-deals th, .ld-deals td { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ld-deals th:nth-child(1), .ld-deals td:nth-child(1) { width: 17%; text-align: center; }
+.ld-deals th:nth-child(2) { width: 17%; }
+.ld-deals th:nth-child(3) { width: 15%; }
+.ld-deals th:nth-child(4) { width: 11%; }
+.ld-deals th:nth-child(5) { width: 22%; }
+.ld-deals th:nth-child(6) { width: 18%; }
+.ld-deals th.r, .ld-deals td.r { text-align: right; }
+@media (max-width: 760px) {
+  .ld-deals th:nth-child(1) { width: 22%; }
+  .ld-deals th:nth-child(2) { width: 20%; }
+  .ld-deals th:nth-child(4) { width: 12%; }
+  .ld-deals th:nth-child(5) { width: 26%; }
+  .ld-deals th:nth-child(6) { width: 20%; }
+}

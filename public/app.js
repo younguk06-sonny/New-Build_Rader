@@ -1019,8 +1019,8 @@ function renderTrade() {
     <div class="mini-h">대장 아파트 평당가 추이 <span class="muted">(월 중위값, 만원/3.3㎡)</span></div>
     <div class="chart" id="trPy"></div>
     <div class="sub-h" style="margin-top:12px">${esc(L.apt)} 실거래 <span class="muted">최근 ${L.deals.length}건</span></div>
-    <div class="tr-wrap"><table class="tr-table ld-deals"><thead><tr><th>계약일</th><th>전용</th><th>평형</th><th>층</th><th class="r">거래가</th><th class="r">평당</th></tr></thead><tbody>
-    ${L.deals.map((d) => `<tr><td>${d[0].slice(2, 4)}.${d[0].slice(4, 6)}.${d[0].slice(6, 8)}</td><td>${d[1]}㎡</td><td>${Math.round(d[1] * 1.3 / 3.3058)}평형</td><td>${d[2] ?? ''}</td><td class="r"><b>${fmtWon(d[3])}</b></td><td class="r">${fmt(Math.round(d[3] / d[1] * 3.3058))}만</td></tr>`).join('')}
+    <div class="tr-wrap"><table class="tr-table ld-deals"><thead><tr><th>계약일</th><th class="r">전용</th><th class="r">평형</th><th class="r">층</th><th class="r">거래가</th><th class="r">평당</th></tr></thead><tbody>
+    ${L.deals.map((d) => `<tr><td>${d[0].slice(2, 4)}.${d[0].slice(4, 6)}.${d[0].slice(6, 8)}</td><td class="r">${d[1]}㎡</td><td class="r">${Math.round(d[1] * 1.3 / 3.3058)}평형</td><td class="r">${d[2] ?? ''}층</td><td class="r"><b>${fmtWon(d[3])}</b></td><td class="r">${fmt(Math.round(d[3] / d[1] * 3.3058))}만</td></tr>`).join('')}
     </tbody></table></div>
     ${L.next?.length ? `<div class="ld-next"><span class="muted">다음 순위</span> ${L.next.map(([a, d, py, n]) => `<span class="ld-chip"><b>${esc(a)}</b> ${esc(d)} · ${fmt(py)}만 · ${n}건</span>`).join('')}</div>` : ''}
     ${note}`;
