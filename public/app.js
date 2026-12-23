@@ -851,16 +851,17 @@ async function renderFlow() {
   catch (e) { el.innerHTML = `<div class="empty">청약 자료를 불러오지 못했습니다.${window.PREVIEW ? '' : ' 다음 자동 수집 뒤 다시 확인해 주세요.'}</div>`; return; }
   if (S.sel.sido !== sido || S.sel.sgg !== sgg) return;
   // 분양(입주자모집공고) 단지 — 임대는 제외
-  const items = lists.flatMap((d) => d.items).filter((it) => (!sgg || it.sgg === sgg) && !/임대/.test(it.kind || ''));
+  const items = lists.flatMap((d, i) => d.items.map((it) => ({ ...it, sd: sds[i] }))).filter((it) => (!sgg || it.sgg === sgg) && !/임대/.test(it.kind || ''));
   const from = (lists[0]?.from || '').replace(/-/g, '').slice(0, 6);
   const by = new Map();
   for (const it of items) {
     const m = String(it.date || '').replace(/-/g, '').slice(0, 6); if (!m) continue;
-    const o = by.get(m) || { n: 0, units: 0, sn: 0, su: 0, nc: 0 };
-    o.n++; o.units += it.total || 0;
+    const o = by.get(m) || { n: 0, units: 0, sn: 0, su: 0, nc: 0, items: [] };
+    o.n++; o.units += it.total || 0; o.items.push(it);
     if (it.comp && it.comp.supply > 0) { o.nc++; if (it.comp.shortModels > 0) { o.sn++; o.su += it.comp.shortUnits || 0; } }
     by.set(m, o);
   }
+  S.flowBy = by;
   const ser = currentSeries(), M = S.months, L = M.length;
   const rows = [];
   for (let k = 0; k < 12 && L - 1 - k >= 0; k++) {
@@ -882,7 +883,7 @@ async function renderFlow() {
       <colgroup><col style="width:10%"><col style="width:13%"><col style="width:15%"><col style="width:13%"><col style="width:14%"><col style="width:17%"><col style="width:18%"></colgroup>
       <thead><tr><th>월</th><th class="r">분양 단지</th><th class="r">분양 세대</th><th class="r">미달 단지</th><th class="r">미달 세대</th><th class="r">월말 미분양</th><th class="r">증감</th></tr></thead>
       <tbody>${rows.map((r) => `<tr class="${r === cur ? 'cur' : ''}"><td>${fmtM(r.m).slice(2)}</td>
-        ${r.o ? `<td class="r">${fmt(r.o.n)}</td><td class="r">${fmt(r.o.units)}</td><td class="r">${r.o.sn ? `<b class="up">${fmt(r.o.sn)}</b>` : '0'}</td><td class="r">${r.o.su ? `<b class="up">${fmt(r.o.su)}</b>` : '0'}</td>` : '<td class="r muted" colspan="4">청약 자료 범위 밖</td>'}
+        ${r.o ? `<td class="r${r.o.n ? ' fl-go' : ''}" data-m="${r.m}" data-k="all">${fmt(r.o.n)}</td><td class="r${r.o.n ? ' fl-go' : ''}" data-m="${r.m}" data-k="all">${fmt(r.o.units)}</td><td class="r${r.o.sn ? ' fl-go' : ''}" data-m="${r.m}" data-k="short">${r.o.sn ? `<b class="up">${fmt(r.o.sn)}</b>` : '0'}</td><td class="r${r.o.sn ? ' fl-go' : ''}" data-m="${r.m}" data-k="short">${r.o.su ? `<b class="up">${fmt(r.o.su)}</b>` : '0'}</td>` : '<td class="r muted" colspan="4">청약 자료 범위 밖</td>'}
         <td class="r">${fmt(r.u)}</td><td class="r">${signed(r.du)}</td></tr>`).join('')}</tbody>
       <tfoot><tr><td>합계</td><td class="r">${fmt(tot.n)}</td><td class="r">${fmt(tot.units)}</td><td class="r">${fmt(tot.sn)}</td><td class="r">${fmt(tot.su)}</td><td class="r" colspan="2">${rows.length > 1 && rows.at(-1).u != null && cur.u != null ? `12개월 ${signed(cur.u - (ser[L - 13] ?? rows.at(-1).u))}` : ''}</td></tr></tfoot>
     </table></div>
@@ -1106,6 +1107,7 @@ async function renderCy() {
     return { n: list.length, hh: list.reduce((a, it) => a + (it.total || 0), 0), rate: sup ? r1 / sup : null, hasC: withC.length > 0, short: withC.filter((it) => it.comp.shortModels > 0).length };
   };
   const all3 = stats(d.items);
+  const focus = new Set((S.cyFocus?.ids || []).map(String));
 
   const card = (it) => {
     const c = it.comp;
@@ -1125,7 +1127,7 @@ async function renderCy() {
       const mob = window.matchMedia && matchMedia('(max-width: 760px)').matches;
       typesHtml = `<details class="ty-d"${mob ? '' : ' open'}><summary>평형·분양가 <span class="muted">${g.size}개 면적</span></summary><div class="ty"><table><thead><tr><th>전용 · 공급평형</th><th class="r">세대</th><th class="r">분양가(최고)</th><th class="r">평당가</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
     }
-    return `<div class="cy-item"><div class="nm">${nm}${chip}</div><div class="rate">${rateHtml}</div><div class="meta">${!sgg && it.sgg ? esc(it.sgg) + ' · ' : ''}${esc(it.date || '')} 공고 · ${fmt(it.total)}세대${it.kind ? ' · ' + esc(it.kind) : ''}${it.mvn ? ' · 입주 ' + esc(fmtM(String(it.mvn))) : ''}</div>${typesHtml}</div>`;
+    return `<div class="cy-item${focus.has(String(it.id)) ? ' cy-hl' : ''}" data-id="${esc(it.id)}"><div class="nm">${nm}${chip}</div><div class="rate">${rateHtml}</div><div class="meta">${!sgg && it.sgg ? esc(it.sgg) + ' · ' : ''}${esc(it.date || '')} 공고 · ${fmt(it.total)}세대${it.kind ? ' · ' + esc(it.kind) : ''}${it.mvn ? ' · 입주 ' + esc(fmtM(String(it.mvn))) : ''}</div>${typesHtml}</div>`;
   };
   // 공고 연도별 묶음: 올해 / 작년 / 재작년 / 그 이전
   const Y = new Date().getFullYear();
@@ -1135,6 +1137,8 @@ async function renderCy() {
   const byYear = new Map(groupDefs.map((k) => [k, []]));
   for (const it of items) { const k = yearKey(it); (byYear.get(k) || byYear.get('older')).push(it); }
   if (!S.cyOpen) S.cyOpen = new Set([groupDefs.find((k) => byYear.get(k).length)]); // 처음엔 가장 최근 연도만 펼침
+  S.cyShowY = S.cyShowY || {};
+  if (focus.size) for (const k of groupDefs) { const list = byYear.get(k); const idx = list.reduce((m, it, i) => (focus.has(String(it.id)) ? i : m), -1); if (idx >= 0) { S.cyOpen.add(k); S.cyShowY[k] = Math.max(S.cyShowY[k] || 20, idx + 1); } }
   S.cyShowY = S.cyShowY || {};
   const rateTxt = (r) => r == null ? '–' : r.toFixed(r >= 100 ? 0 : 1) + ' : 1';
   const groupsHtml = groupDefs.map((k) => {
@@ -1166,7 +1170,43 @@ async function renderCy() {
   }));
   el.querySelectorAll('.more').forEach((b) => b.onclick = () => { const k = b.dataset.y; S.cyShowY[k] = (S.cyShowY[k] || 20) + 20; renderCy(); });
   fitCyLists(el);
+  if (focus.size) scrollToFocus(el);
 }
+// 월별 분양 표에서 고른 단지로 이동: 청약 카드를 화면에 띄우고 해당 단지를 목록 안에서 맨 위로
+function scrollToFocus(root) {
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const hits = [...root.querySelectorAll('.cy-item.cy-hl')]; if (!hits.length) return;
+    const list = hits[0].closest('.cy-list');
+    if (list && list.classList.contains('cy-scroll')) list.scrollTop = hits[0].offsetTop - list.offsetTop - 4;
+    $('#cyCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    clearTimeout(S.cyFocusT);
+    S.cyFocusT = setTimeout(() => { S.cyFocus = null; root.querySelectorAll('.cy-hl').forEach((x) => x.classList.add('cy-hl-off')); }, 6000);
+  }));
+}
+function flowList(m, k) { const o = S.flowBy?.get(m); if (!o) return []; return o.items.filter((it) => k !== 'short' || (it.comp && it.comp.shortModels > 0)); }
+function bindFlowJump() {
+  const el = $('#flow'); if (el.dataset.bound) return; el.dataset.bound = '1';
+  let tip = document.getElementById('flTip');
+  if (!tip) { tip = document.createElement('div'); tip.id = 'flTip'; tip.className = 'fl-tip'; tip.hidden = true; document.body.appendChild(tip); }
+  el.addEventListener('mouseover', (e) => {
+    const c = e.target.closest('.fl-go'); if (!c) { tip.hidden = true; return; }
+    const list = flowList(c.dataset.m, c.dataset.k); if (!list.length) { tip.hidden = true; return; }
+    const show = list.slice(0, 8);
+    tip.innerHTML = `<b>${fmtM(c.dataset.m)} ${c.dataset.k === 'short' ? '미달 단지' : '분양 단지'} ${list.length}곳</b>` + show.map((it) => `<div><span>${esc(it.name)}</span><em>${fmt(it.total)}세대${it.comp && it.comp.shortUnits ? ` · 미달 ${fmt(it.comp.shortUnits)}` : ''}</em></div>`).join('') + (list.length > show.length ? `<div class="muted">외 ${list.length - show.length}곳</div>` : '') + '<p>눌러서 청약 결과로 이동</p>';
+    const r = c.getBoundingClientRect(); tip.hidden = false;
+    const w = tip.offsetWidth; tip.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px'; tip.style.top = (r.bottom + window.scrollY + 6) + 'px';
+  });
+  el.addEventListener('mouseleave', () => { tip.hidden = true; });
+  el.addEventListener('click', (e) => {
+    const c = e.target.closest('.fl-go'); if (!c) return;
+    const list = flowList(c.dataset.m, c.dataset.k); if (!list.length) return;
+    tip.hidden = true;
+    S.cyFocus = { ids: list.map((it) => it.id), m: c.dataset.m };
+    if (!S.sel.sido) { select(list[0].sd, null); }
+    if (S.tab && S.tab !== 'cy' && getComputedStyle($('#tabs')).display !== 'none') setTab('cy', true); else renderCy();
+  });
+}
+
 // 청약 결과: 연도마다 최근 3곳까지만 보이고 나머지는 목록 안에서 스크롤
 function fitCyLists(root) {
   requestAnimationFrame(() => root.querySelectorAll('.cy-list').forEach((list) => {
@@ -1341,6 +1381,7 @@ async function init() {
   bindMap();
   bindSearch();
   bindTabs();
+  bindFlowJump();
   $('#backBtn').onclick = () => select(S.sel.sgg ? S.sel.sido : null, null);
   document.querySelectorAll('#rangeSeg button').forEach((x) => x.onclick = () => { S.range = +x.dataset.range; document.querySelectorAll('#rangeSeg button').forEach((y) => y.classList.toggle('on', y === x)); renderTrend(); });
   $('#sortSel').onchange = (e) => { S.sort = e.target.value; renderCy(); };
