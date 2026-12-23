@@ -1,27 +1,28 @@
-// 임시: 지자체 미분양 게시판 접속 시험 → cache/probe.json
+// 임시: 경기·경북 미분양 게시판 첨부 형식 확인 → cache/probe.json
 import fs from 'node:fs/promises';
-const urls = {
-  경북: 'https://www.gb.go.kr/page/12811/11895.do',
-  인천: 'https://www.incheon.go.kr/build/BU050301',
-  대구: 'https://www.daegu.go.kr/index.do?menu_id=00002214',
-  서울: 'https://land.seoul.go.kr/land/rent/rentCivilHouse.do',
-  전남: 'https://www.jeonnam.go.kr/M5004/boardList.do?menuId=jeonnam0505040100',
-  경기: 'https://www.gg.go.kr/',
-  오산: 'https://www.osan.go.kr/',
-  경남: 'https://www.gyeongnam.go.kr/',
-  충남: 'https://www.chungnam.go.kr/',
-  부산: 'https://www.busan.go.kr/',
-};
+import * as XLSX from 'xlsx';
+const UA = { 'User-Agent': 'Mozilla/5.0 (compatible; BunyangRadar/1.0)', 'Accept-Language': 'ko-KR,ko' };
+const get = async (u, bin) => { const r = await fetch(u, { headers: UA, redirect: 'follow' }); return { status: r.status, type: r.headers.get('content-type'), disp: r.headers.get('content-disposition'), body: bin ? Buffer.from(await r.arrayBuffer()) : await r.text() }; };
 const out = {};
-for (const [k, u] of Object.entries(urls)) {
-  const t0 = Date.now();
-  try {
-    const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 20000);
-    const r = await fetch(u, { signal: ctl.signal, headers: { 'User-Agent': 'Mozilla/5.0 (compatible; BunyangRadar/1.0)', 'Accept-Language': 'ko-KR,ko' } });
-    clearTimeout(tm);
-    const txt = await r.text();
-    out[k] = { status: r.status, ms: Date.now() - t0, bytes: txt.length, title: (txt.match(/<title>([\s\S]*?)<\/title>/i) || [])[1]?.trim().slice(0, 80), hasUnsold: /미분양/.test(txt), files: [...txt.matchAll(/[^"'<>]*미분양[^"'<>]*\.(xlsx?|hwpx?|pdf)/g)].slice(0, 5).map((m) => m[0].slice(-120)) };
-  } catch (e) { out[k] = { error: String(e.cause?.code || e.message), ms: Date.now() - t0 }; }
-}
+const peek = (buf) => { try { const wb = XLSX.read(buf); return Object.fromEntries(wb.SheetNames.slice(0, 3).map((n) => [n, XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false }).slice(0, 18)])); } catch (e) { return 'parse fail ' + e.message; } };
+// 경기
+try {
+  const L = await get('https://www.gg.go.kr/bbs/board.do?bsIdx=551&menuId=1799');
+  out.gg = { status: L.status, len: L.body.length, links: [...new Set([...L.body.matchAll(/href="([^"]*boardView[^"]*)"/g)].map((m) => m[1]))].slice(0, 6), titles: [...L.body.matchAll(/<a[^>]*boardView[^>]*>([\s\S]*?)<\/a>/g)].map((m) => m[1].replace(/<[^>]+>/g, '').trim()).slice(0, 6), snippet: L.body.replace(/\s+/g, ' ').match(/미분양[^<]{0,200}/g)?.slice(0, 5) };
+  const first = out.gg.links[0];
+  if (first) {
+    const V = await get(new URL(first.replace(/&amp;/g, '&'), 'https://www.gg.go.kr/bbs/').href);
+    const files = [...V.body.matchAll(/href="([^"]*(?:download|fileDown|FileDown)[^"]*)"/gi)].map((m) => m[1].replace(/&amp;/g, '&'));
+    out.gg.view = { status: V.status, files: files.slice(0, 5), names: [...V.body.matchAll(/[^"'<>]{2,80}\.(xlsx?|hwpx?|pdf)/g)].map((m) => m[0]).slice(0, 6) };
+    if (files[0]) { const F = await get(new URL(files[0], 'https://www.gg.go.kr').href, true); out.gg.file = { status: F.status, type: F.type, disp: F.disp, size: F.body.length, peek: peek(F.body) }; }
+  }
+} catch (e) { out.gg = { error: String(e.cause?.code || e.message) }; }
+// 경북
+try {
+  const L = await get('https://www.gb.go.kr/page/12811/11895.do');
+  const files = [...L.body.matchAll(/href="([^"]*(?:download|fileDown|FileDown|attach)[^"]*)"/gi)].map((m) => m[1].replace(/&amp;/g, '&'));
+  out.gb = { files: files.slice(0, 5) };
+  if (files[0]) { const F = await get(new URL(files[0], 'https://www.gb.go.kr').href, true); out.gb.file = { status: F.status, type: F.type, disp: F.disp, size: F.body.length, peek: peek(F.body) }; }
+} catch (e) { out.gb = { error: String(e.cause?.code || e.message) }; }
 await fs.mkdir('cache', { recursive: true });
 await fs.writeFile('cache/probe.json', JSON.stringify(out, null, 1));
