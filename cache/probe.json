@@ -3,6 +3,10 @@
   "error": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
  },
  "gb": {
-  "files": []
+  "files": [],
+  "around": [
+   "\t\t\t\t\t\t\t\t<span class=\"file_icons\" title=\"첨부파일 : 미분양 주택 현황(26.10월말)_경북(홈페이지).xlsx\">",
+   "\t\t\t\t\t\t\t\t\t\t<img src=\"/resources/templates/front/assets/images/ico/xls.gif\" alt=\"미분양 주택 현황(26.10월말)_경북(홈페이지).xlsx\">"
+  ]
  }
 }
