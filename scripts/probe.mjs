@@ -21,7 +21,7 @@ try {
 try {
   const L = await get('https://www.gb.go.kr/page/12811/11895.do');
   const files = [...L.body.matchAll(/href="([^"]*(?:download|fileDown|FileDown|attach)[^"]*)"/gi)].map((m) => m[1].replace(/&amp;/g, '&'));
-  out.gb = { files: files.slice(0, 5) };
+  out.gb = { files: files.slice(0, 5), around: [...L.body.matchAll(/.{0,400}미분양 주택 현황\(26\.10월말\).{0,400}/g)].map((m) => m[0]).slice(0, 2) };
   if (files[0]) { const F = await get(new URL(files[0], 'https://www.gb.go.kr').href, true); out.gb.file = { status: F.status, type: F.type, disp: F.disp, size: F.body.length, peek: peek(F.body) }; }
 } catch (e) { out.gb = { error: String(e.cause?.code || e.message) }; }
 await fs.mkdir('cache', { recursive: true });

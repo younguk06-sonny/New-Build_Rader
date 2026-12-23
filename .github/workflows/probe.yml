@@ -15,7 +15,10 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: npm i --no-save xlsx@0.18.5
+      - run: bash scripts/fix-ca.sh extra-ca.pem
       - run: node scripts/probe.mjs
+        env:
+          NODE_EXTRA_CA_CERTS: extra-ca.pem
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
