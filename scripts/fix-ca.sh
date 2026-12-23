@@ -4,7 +4,7 @@
 out=${1:-extra-ca.pem}; : > "$out"
 for h in www.gg.go.kr www.gb.go.kr www.incheon.go.kr www.daegu.go.kr land.seoul.go.kr; do
   url=$(echo | timeout 15 openssl s_client -connect "$h:443" -servername "$h" 2>/dev/null | openssl x509 -noout -text 2>/dev/null | grep -A1 "CA Issuers" | grep -o 'http[^ ]*' | head -1)
-  [ -z "$url" ] && continue
+  [ -z "$url" ] && { echo "$h: no AIA"; continue; }
   curl -s -m 15 "$url" -o /tmp/ca.bin || continue
   (openssl x509 -inform DER -in /tmp/ca.bin -outform PEM 2>/dev/null || openssl x509 -in /tmp/ca.bin -outform PEM 2>/dev/null) >> "$out"
   echo "$h <- $url"

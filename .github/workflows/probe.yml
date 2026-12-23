@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: npm i --no-save xlsx@0.18.5
-      - run: bash scripts/fix-ca.sh extra-ca.pem
+      - run: bash scripts/fix-ca.sh extra-ca.pem > extra-ca.log 2>&1; grep -c BEGIN extra-ca.pem >> extra-ca.log || true
       - run: node scripts/probe.mjs
         env:
           NODE_EXTRA_CA_CERTS: extra-ca.pem
