@@ -4,9 +4,11 @@
  },
  "gb": {
   "files": [],
+  "block": "value=\"1\" >제목</option> <option value=\"4\" >내용</option> </select> <input type=\"text\" name=\"searchKeyword\" class=\"input\" title=\"검색어\" placeholder=\"검색어를 입력해주세요.\" value=\"\"> <button type=\"button\" class=\"btn\" onclick=\"boardList.list();\"><i class=\"icon_search1\" aria-hidden=\"true\"></i><span class=\"sr-only\">검색</span></button> </div> <!-- 검색 영역 끝 --> <!-- 목록 상단 시작 --> <div class=\"search_form_wrap\"> <div class=\"left\"> <p>페이지: <em>1</em> / 2</p> <p>총 게시글: <em>12</em>건</p> </div> <div class=\"right\"> </div> </div> <!-- 목록 상단 끝 --> <!-- 목록 시작 --> <div class=\"table-wrap\"> <table class=\"table notice\"> <caption>공동주택 미분양현황 목록 - 번호,제목,부서명,파일,조회수,등록일</caption> <colgroup> <col class=\"cw-70-50\"> <col> <col class=\"cw-235-225\"> <col class=\"cw-90-80\"> <col class=\"cw-90-70\"> <col class=\"cw-150-120\"> </colgroup> <thead> <tr> <th>번호</th> <th>제목</th> <th>부서명</th> <th>파일</th> <th>조회수</th> <th>등록일</th> </tr> </thead> <tbody> <tr > <td class=\"pointer\" style=\"padding: 0;\" onclick=\"boardList.view('1657557');\"> 12 </td> <td class=\"pointer\"> <a href=\"javascript:;\" class=\"board_title\" onclick=\"boardList.view('1657557');\"> <p class=\"except\"> <span class=\"title_text\"> 경상북도 공동주택 미분양 현황(2026년 10월말 기준)</span> </p> </a> </td> <td class=\"pointer cell_dept\" onclick=\"boardList.view('1657557');\"><span> 건축디자인과 </span",
   "around": [
-   "\t\t\t\t\t\t\t\t<span class=\"file_icons\" title=\"첨부파일 : 미분양 주택 현황(26.10월말)_경북(홈페이지).xlsx\">",
-   "\t\t\t\t\t\t\t\t\t\t<img src=\"/resources/templates/front/assets/images/ico/xls.gif\" alt=\"미분양 주택 현황(26.10월말)_경북(홈페이지).xlsx\">"
+   "",
+   ""
   ]
- }
+ },
+ "ca": "www.gg.go.kr <- http://crt.sectigo.com/SectigoPublicServerAuthenticationCAOVR36.crt\nwww.gb.go.kr <- http://secure.globalsign.com/cacert/gsgccr6alphasslca2025.crt\nwww.incheon.go.kr <- http://secure.globalsign.com/cacert/gsgccr46alphasslca2025.crt\nwww.daegu.go.kr <- http://secure.globalsign.com/cacert/gsgccr46alphasslca2025.crt\nland.seoul.go.kr <- http://cacerts.digicert.com/RapidSSLG5TLSRSA4096SHA3842022CA1.crt\n5\n"
 }
