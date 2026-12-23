@@ -122,14 +122,20 @@
       <div id="flow"></div>
     </div>
 
-    <div class="card" id="tradeCard" data-tab="price">
+    <div class="card" id="cyCard" data-tab="cy">
       <div class="sec-head">
-        <h3>대장 아파트 실거래가 <span class="muted">최근 3년</span></h3>
-        <span id="trMeta" class="muted small-t"></span>
+        <div>
+          <h3>청약 결과 <span class="muted">최근 3년</span></h3>
+          <p class="cy-hint">※ 사업명 클릭시 입주자모집공고 이동</p>
+        </div>
+        <select id="sortSel" aria-label="정렬">
+          <option value="date">최신순</option>
+          <option value="rate">경쟁률 높은순</option>
+          <option value="size">공급세대 많은순</option>
+        </select>
       </div>
-      <div id="trBody"></div>
+      <div id="cy"></div>
     </div>
-
     <div class="card" id="regionCard" data-tab="price">
       <div class="sec-head">
         <h3>지역 여건 <span class="muted">최근 5년</span></h3>
@@ -158,20 +164,14 @@
       <div id="pjBody"></div>
     </div>
 
-    <div class="card" id="cyCard" data-tab="cy">
+    <div class="card" id="tradeCard" data-tab="price">
       <div class="sec-head">
-        <div>
-          <h3>청약 결과 <span class="muted">최근 3년</span></h3>
-          <p class="cy-hint">※ 사업명 클릭시 입주자모집공고 이동</p>
-        </div>
-        <select id="sortSel" aria-label="정렬">
-          <option value="date">최신순</option>
-          <option value="rate">경쟁률 높은순</option>
-          <option value="size">공급세대 많은순</option>
-        </select>
+        <h3>대장 아파트 실거래가 <span class="muted">최근 3년</span></h3>
+        <span id="trMeta" class="muted small-t"></span>
       </div>
-      <div id="cy"></div>
+      <div id="trBody"></div>
     </div>
+
 
     <footer class="foot">
       <p>출처: 국토교통부 시·군·구별 미분양현황(KOSIS), 한국부동산원 청약홈 분양정보·경쟁률(공공데이터포털), 한국부동산원·부동산R114 공동주택 입주예정물량, 행정경계 vuski/admdongkor(2026.10 기준).</p>

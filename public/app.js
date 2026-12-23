@@ -1165,6 +1165,16 @@ async function renderCy() {
     if (det.open && !det.querySelector('.cy-list')) renderCy(); // 펼칠 때 목록을 그림
   }));
   el.querySelectorAll('.more').forEach((b) => b.onclick = () => { const k = b.dataset.y; S.cyShowY[k] = (S.cyShowY[k] || 20) + 20; renderCy(); });
+  fitCyLists(el);
+}
+// 청약 결과: 연도마다 최근 3곳까지만 보이고 나머지는 목록 안에서 스크롤
+function fitCyLists(root) {
+  requestAnimationFrame(() => root.querySelectorAll('.cy-list').forEach((list) => {
+    const kids = list.children;
+    if (kids.length <= 3 || !kids[3].offsetHeight) { list.style.maxHeight = ''; list.classList.remove('cy-scroll'); return; }
+    list.style.maxHeight = (kids[3].offsetTop - list.offsetTop) + 'px';
+    list.classList.add('cy-scroll');
+  }));
 }
 
 /* ---------- 선택 ---------- */

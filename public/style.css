@@ -523,3 +523,11 @@ a.pj-name:hover { color: var(--link, var(--accent)); text-decoration: underline;
   .ld-deals th:nth-child(5) { width: 26%; }
   .ld-deals th:nth-child(6) { width: 20%; }
 }
+
+/* 청약 결과 목록: 3곳 높이로 자르고 안에서 스크롤 */
+.cy-list.cy-scroll { overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding-bottom: 0; -webkit-mask-image: linear-gradient(#000 calc(100% - 18px), transparent); mask-image: linear-gradient(#000 calc(100% - 18px), transparent); }
+.cy-list.cy-scroll::after { content: ''; display: block; height: 10px; }
+.cy-year .ys b { white-space: nowrap; }
+@media (max-width: 760px) {
+  .cy-sum .k { white-space: nowrap; letter-spacing: -0.04em; font-size: 10px; }
+}
