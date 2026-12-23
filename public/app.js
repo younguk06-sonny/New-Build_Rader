@@ -812,12 +812,14 @@ async function renderPermit() {
 }
 
 /* ---------- 월별 분양 · 미분양 ---------- */
+// 청약은 민영주택만 집계(국민·공공분양과 임대 제외)
+const isMinyeong = (it) => /민영/.test(it.kind || '');
 async function loadCy(sd) {
   if (S.cy.has(sd)) return S.cy.get(sd);
   const d = (window.PRELOAD_CY && window.PRELOAD_CY[sd]) || await getJSON(`data/cheongyak/${encodeURIComponent(sd)}.json`);
   S.cy.set(sd, d); return d;
 }
-// 월별·지역별 청약 집계 (임대 제외, 공고월 기준)
+// 월별·지역별 청약 집계 (민영주택만, 공고월 기준)
 async function ensureCyAgg() {
   if (S.cyAgg) return S.cyAgg;
   const lists = await Promise.all(ORDER.map((sd) => loadCy(sd).catch(() => null)));
@@ -831,7 +833,7 @@ async function ensureCyAgg() {
   };
   ORDER.forEach((sd, idx) => {
     for (const it of lists[idx]?.items || []) {
-      if (/임대/.test(it.kind || '')) continue;
+      if (!isMinyeong(it)) continue;
       const m = String(it.date || '').replace(/-/g, '').slice(0, 6); if (!m) continue;
       months.add(m); add('', m, it); add(sd, m, it); if (it.sgg) add(sd + '|' + it.sgg, m, it);
     }
@@ -851,7 +853,7 @@ async function renderFlow() {
   catch (e) { el.innerHTML = `<div class="empty">청약 자료를 불러오지 못했습니다.${window.PREVIEW ? '' : ' 다음 자동 수집 뒤 다시 확인해 주세요.'}</div>`; return; }
   if (S.sel.sido !== sido || S.sel.sgg !== sgg) return;
   // 분양(입주자모집공고) 단지 — 임대는 제외
-  const items = lists.flatMap((d, i) => d.items.map((it) => ({ ...it, sd: sds[i] }))).filter((it) => (!sgg || it.sgg === sgg) && !/임대/.test(it.kind || ''));
+  const items = lists.flatMap((d, i) => d.items.map((it) => ({ ...it, sd: sds[i] }))).filter((it) => (!sgg || it.sgg === sgg) && isMinyeong(it));
   const from = (lists[0]?.from || '').replace(/-/g, '').slice(0, 6);
   const by = new Map();
   for (const it of items) {
@@ -887,7 +889,7 @@ async function renderFlow() {
         <td class="r">${fmt(r.u)}</td><td class="r">${signed(r.du)}</td></tr>`).join('')}</tbody>
       <tfoot><tr><td>합계</td><td class="r">${fmt(tot.n)}</td><td class="r">${fmt(tot.units)}</td><td class="r">${fmt(tot.sn)}</td><td class="r">${fmt(tot.su)}</td><td class="r" colspan="2">${rows.length > 1 && rows.at(-1).u != null && cur.u != null ? `12개월 ${signed(cur.u - (ser[L - 13] ?? rows.at(-1).u))}` : ''}</td></tr></tfoot>
     </table></div>
-    <p class="note">${esc(place)} 기준. 분양은 청약홈 입주자모집공고(공고일 기준, 임대 제외), 청약 미달은 일반공급 1·2순위 접수가 공급 세대보다 적은 만큼입니다. 미분양은 국토교통부 지역 합계로, 단지별로는 공표되지 않아 개별 단지와 직접 연결되지는 않습니다.</p>`;
+    <p class="note">${esc(place)} 기준. 분양은 청약홈 입주자모집공고(공고일 기준, 민영주택만), 청약 미달은 일반공급 1·2순위 접수가 공급 세대보다 적은 만큼입니다. 미분양은 국토교통부 지역 합계로, 단지별로는 공표되지 않아 개별 단지와 직접 연결되지는 않습니다.</p>`;
 }
 
 /* ---------- 지역 여건: 거래량 · 인구·세대 · 연령 ---------- */
@@ -1091,9 +1093,9 @@ async function renderCy() {
     }
     if (S.sel.sido !== sido || S.sel.sgg !== sgg) return;
   }
-  const d = { ...all, items: sgg ? all.items.filter((it) => it.sgg === sgg) : all.items.slice() };
+  const d = { ...all, items: all.items.filter((it) => (!sgg || it.sgg === sgg) && isMinyeong(it)) };
   d.count = d.items.length;
-  if (!d.items.length) { el.innerHTML = `<div class="empty">${esc(sgg || sido)}에는 최근 3년(${esc(d.from)} 이후) 아파트 분양 공고가 없습니다.</div>`; return; }
+  if (!d.items.length) { el.innerHTML = `<div class="empty">${esc(sgg || sido)}에는 최근 3년(${esc(d.from)} 이후) 민영 아파트 분양 공고가 없습니다.</div>`; return; }
 
   const items = d.items.slice();
   const rate = (it) => it.comp?.avg1 ?? -1;
@@ -1162,7 +1164,7 @@ async function renderCy() {
       <div><span class="k">미달 발생 단지</span><b>${all3.hasC ? fmt(all3.short) + '곳' : '–'}</b></div>
     </div>
     <div class="cy-years">${groupsHtml}</div>
-    <p class="note">1순위 평균 = 1순위 접수 합계 ÷ 일반공급 세대(특별공급 제외). 미달 = 1·2순위 접수가 공급 세대보다 적은 주택형.${all.fetchedAt ? ' 자료 수집 ' + esc(all.fetchedAt.slice(0, 10)) + '.' : ''}</p>`;
+    <p class="note">민영주택만 보여 줍니다(국민·공공분양 제외). 1순위 평균 = 1순위 접수 합계 ÷ 일반공급 세대(특별공급 제외). 미달 = 1·2순위 접수가 공급 세대보다 적은 주택형.${all.fetchedAt ? ' 자료 수집 ' + esc(all.fetchedAt.slice(0, 10)) + '.' : ''}</p>`;
   el.querySelectorAll('details.cy-year').forEach((det) => det.addEventListener('toggle', () => {
     const k = det.dataset.y;
     if (det.open) S.cyOpen.add(k); else S.cyOpen.delete(k);
