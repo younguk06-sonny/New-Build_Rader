@@ -1,84 +1,8 @@
 {
- "경북": {
-  "status": 200,
-  "ms": 3138,
-  "bytes": 1313732,
-  "title": "분야별 정보 &gt; 산업/토지/주택 &gt; 주택 &gt; 공동주택 미분양현황-목록 |\r\n\t\t\r\n\t\t경상북도 누리집",
-  "hasUnsold": true,
-  "files": [
-   "첨부파일 : 미분양 주택 현황(26.10월말)_경북(홈페이지).xlsx",
-   "미분양 주택 현황(26.10월말)_경북(홈페이지).xlsx",
-   "첨부파일 : 미분양 주택 현황(26.9월말)_경북(홈페이지).xlsx",
-   "미분양 주택 현황(26.9월말)_경북(홈페이지).xlsx",
-   "첨부파일 : 미분양 주택 현황(26.8월말)_경북(홈페이지).xlsx"
-  ]
+ "gg": {
+  "error": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
  },
- "인천": {
-  "status": 200,
-  "ms": 1503,
-  "bytes": 112267,
-  "title": "홈>건축&middot;건설&middot;주택>주택>주택정책\r\n\t\t |\r\n\t\t도시&middot;주택&middot;토지",
-  "hasUnsold": true,
+ "gb": {
   "files": []
- },
- "대구": {
-  "status": 200,
-  "ms": 4446,
-  "bytes": 222787,
-  "title": "대구광역시",
-  "hasUnsold": false,
-  "files": []
- },
- "서울": {
-  "status": 200,
-  "ms": 1091,
-  "bytes": 78281,
-  "title": "부동산거래정보 > 분양/미분양정보 > 민간 미분양 주택",
-  "hasUnsold": true,
-  "files": []
- },
- "전남": {
-  "status": 200,
-  "ms": 589,
-  "bytes": 7548,
-  "title": "(구)전라남도청",
-  "hasUnsold": false,
-  "files": []
- },
- "경기": {
-  "status": 200,
-  "ms": 2459,
-  "bytes": 323163,
-  "title": "경기도청",
-  "hasUnsold": true,
-  "files": []
- },
- "오산": {
-  "status": 200,
-  "ms": 9266,
-  "bytes": 28945,
-  "title": "오산시 누리집 | 시민과 함께 여는 성장도시 오산",
-  "hasUnsold": false,
-  "files": []
- },
- "경남": {
-  "status": 200,
-  "ms": 998,
-  "bytes": 19206,
-  "title": "경상남도",
-  "hasUnsold": false,
-  "files": []
- },
- "충남": {
-  "status": 200,
-  "ms": 2692,
-  "bytes": 270109,
-  "title": "충청남도 누리집(홈페이지)",
-  "hasUnsold": false,
-  "files": []
- },
- "부산": {
-  "error": "UND_ERR_CONNECT_TIMEOUT",
-  "ms": 10480
  }
 }
