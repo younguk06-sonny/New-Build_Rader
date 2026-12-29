@@ -1,22 +1,22 @@
 /* 바탕·글자는 중립 회색, 파랑은 지도 단계색과 강조에만(채도 낮춘 스틸 블루) — 증감은 빨강(증가)·초록(감소) */
 :root {
-  --bg: #f3f3f1;
+  --bg: #f5f6f8;
   --card: #ffffff;
-  --ink: #1d1f23;
-  --ink-2: #474b53;
-  --muted: #868a92;
-  --line: #e1e1de;
-  --line-2: #ebebe8;
-  --accent: #2a5288;
+  --ink: #1a1d23;
+  --ink-2: #454b55;
+  --muted: #858b95;
+  --line: #e2e5ea;
+  --line-2: #eceef2;
+  --accent: #2f6fd0;
   --up: #c4412f;
   --down: #2a7d55;
-  --link: #2d5a94;
-  --land: #e6e6e3;
-  --land-fade: #eeeeec;
+  --link: #2a66c4;
+  --land: #e8ebef;
+  --land-fade: #f0f2f5;
   --hover: #1d1f23;
   --shadow: 0 1px 0 rgba(0,0,0,.03), 0 6px 22px -14px rgba(0,0,0,.16);
-  --s0: #eef1f4; --s1: #d5dde6; --s2: #adbdcf; --s3: #7d97b3; --s4: #557495; --s5: #375673; --s6: #213a52;
-  --d-3: #2a7d55; --d-2: #79b997; --d-1: #c9e3d4; --d0: #e7e7e4; --d1: #f1cfc5; --d2: #df8a72; --d3: #c4412f;
+  --s0: #edf4fc; --s1: #cfe1f5; --s2: #a4c6ec; --s3: #6fa5df; --s4: #4486d0; --s5: #2a67b1; --s6: #194782;
+  --d-3: #23895a; --d-2: #72c299; --d-1: #c6e8d5; --d0: #e8ebef; --d1: #f1cfc5; --d2: #df8a72; --d3: #c4412f;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -24,9 +24,9 @@
     --bg: #131416; --card: #1c1d20; --ink: #ebebea; --ink-2: #c2c3c6; --muted: #8b8d93;
     --line: #2f3034; --line-2: #26272a; --land: #2a2b2f; --land-fade: #222326; --hover: #f2f2f1;
     --shadow: 0 1px 0 rgba(255,255,255,.02), 0 8px 24px -14px rgba(0,0,0,.6);
-    --s0: #1f252c; --s1: #29333f; --s2: #354657; --s3: #4a6380; --s4: #6886a8; --s5: #95afcb; --s6: #c9d7e6;
+    --s0: #17253a; --s1: #1c3558; --s2: #24497c; --s3: #3463a6; --s4: #4f86cf; --s5: #82adea; --s6: #bcd5f6;
     --d-3: #4fbf8c; --d-2: #357f5e; --d-1: #27443a; --d0: #2c2d31; --d1: #643732; --d2: #ad5546; --d3: #ef735f;
-    --up: #f08470; --down: #55c796; --accent: #87a9d4; --link: #9dbbe0;
+    --up: #f08470; --down: #55c796; --accent: #6aa3f0; --link: #8cb9f3;
     color-scheme: dark;
   }
 }
@@ -34,9 +34,9 @@
   --bg: #131416; --card: #1c1d20; --ink: #ebebea; --ink-2: #c2c3c6; --muted: #8b8d93;
   --line: #2f3034; --line-2: #26272a; --land: #2a2b2f; --land-fade: #222326; --hover: #f2f2f1;
   --shadow: 0 1px 0 rgba(255,255,255,.02), 0 8px 24px -14px rgba(0,0,0,.6);
-  --s0: #1f252c; --s1: #29333f; --s2: #354657; --s3: #4a6380; --s4: #6886a8; --s5: #95afcb; --s6: #c9d7e6;
+  --s0: #17253a; --s1: #1c3558; --s2: #24497c; --s3: #3463a6; --s4: #4f86cf; --s5: #82adea; --s6: #bcd5f6;
   --d-3: #4fbf8c; --d-2: #357f5e; --d-1: #27443a; --d0: #2c2d31; --d1: #643732; --d2: #ad5546; --d3: #ef735f;
-  --up: #f08470; --down: #55c796; --accent: #87a9d4; --link: #9dbbe0;
+  --up: #f08470; --down: #55c796; --accent: #6aa3f0; --link: #8cb9f3;
   color-scheme: dark;
 }
 
@@ -557,12 +557,12 @@ a.pj-name:hover { color: var(--link, var(--accent)); text-decoration: underline;
 .flow-table .fy-ar { font-style: normal; color: var(--muted); margin-left: 6px; font-size: 11px; }
 
 /* 덜 파랗게: 선택 상태·묶음 줄은 중립색으로 */
-.tabs button.on, .rg-chip.on { background: var(--ink) !important; color: var(--card) !important; }
+.tabs button.on, .rg-chip.on { background: var(--accent) !important; color: #fff !important; }
 .flow-table tr.fy-h { background: var(--bg) !important; }
 .flow-table tr.fy-h:hover { background: var(--line-2) !important; }
-.flow-table .fy-t { color: var(--ink) !important; }
+.flow-table .fy-t { color: var(--accent) !important; }
 .flow-table tr.cur td { background: color-mix(in srgb, var(--ink) 4%, transparent) !important; }
-.ld-badge { background: var(--ink) !important; color: var(--card) !important; }
-.chart .ar { opacity: .06; }
+.ld-badge { background: var(--accent) !important; color: #fff !important; }
+.chart .ar { opacity: .08; }
 .mark { background: conic-gradient(from 200deg, var(--s6), var(--s3), var(--s1), var(--s6)); }
 .hero, .note, .dpop, .sub-h, .empty { word-break: keep-all; overflow-wrap: anywhere; }
