@@ -206,7 +206,7 @@ select { border: 1px solid var(--line); background: var(--card); border-radius: 
 .flow-kpis .k { font-size: 11.5px; color: var(--muted); }
 .flow-kpis b { font-size: 16px; font-weight: 750; }
 .flow-kpis .s { font-size: 11px; color: var(--muted); }
-.tr-wrap.flow-wrap { max-height: 452px; overflow-y: auto; overscroll-behavior: contain; }
+.tr-wrap.flow-wrap { max-height: none; }
 .flow-wrap thead th { position: sticky; top: 0; z-index: 2; background: var(--bg); }
 .flow-wrap tfoot td { position: sticky; bottom: 0; z-index: 2; background: var(--bg); }
 .flow-table { table-layout: fixed; }
@@ -546,3 +546,12 @@ a.pj-name:hover { color: var(--link, var(--accent)); text-decoration: underline;
 .cy-item.cy-hl { box-shadow: 0 0 0 2px var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--card)); transition: box-shadow .6s, background .6s; }
 .cy-item.cy-hl.cy-hl-off { box-shadow: none; background: none; }
 .cy-year .ys .up { white-space: nowrap; }
+
+/* 월별 분양·미분양: 연도별 접기 */
+.flow-table tbody.fy tr.fr { display: none; }
+.flow-table tbody.fy.open tr.fr { display: table-row; }
+.flow-table tr.fy-h { cursor: pointer; background: color-mix(in srgb, var(--accent) 6%, var(--card)); font-weight: 700; }
+.flow-table tr.fy-h:hover { background: color-mix(in srgb, var(--accent) 12%, var(--card)); }
+.flow-table tr.fy-h td { border-top: 1px solid var(--line); }
+.flow-table .fy-t { color: var(--accent); }
+.flow-table .fy-ar { font-style: normal; color: var(--muted); margin-left: 6px; font-size: 11px; }

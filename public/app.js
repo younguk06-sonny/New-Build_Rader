@@ -866,8 +866,9 @@ async function renderFlow() {
   S.flowBy = by;
   const ser = currentSeries(), M = S.months, L = M.length;
   const rows = [];
-  const NM = 36; // 최근 3년(기준월 포함) — 표 안에서 스크롤
-  for (let k = 0; k < NM && L - 1 - k >= 0; k++) {
+  // 최근 3년: 기준월이 속한 해와 그 앞 2년(1월부터) — 연도별로 접고 펼침
+  const Y0 = +String(M[L - 1]).slice(0, 4), first = `${Y0 - 2}01`;
+  for (let k = 0; L - 1 - k >= 0 && M[L - 1 - k] >= first; k++) {
     const i = L - 1 - k, m = M[i], o = by.get(m);
     rows.push({ m, o: o || (m >= from ? { n: 0, units: 0, sn: 0, su: 0, nc: 0 } : null), u: ser[i], du: ser[i] != null && ser[i - 1] != null ? ser[i] - ser[i - 1] : null });
   }
@@ -876,6 +877,12 @@ async function renderFlow() {
   const place = sgg || sido || '전국';
   const signed = (v) => v == null ? '–' : `<span class="${v > 0 ? 'up' : v < 0 ? 'down' : 'flat'}">${v > 0 ? '+' : v < 0 ? '−' : '±'}${fmt(Math.abs(v))}</span>`;
   const ch = cur.o;
+  const rowHtml = (r) => `<tr class="fr${r === cur ? ' cur' : ''}"><td>${fmtM(r.m).slice(2)}</td>
+        ${r.o ? `<td class="r${r.o.n ? ' fl-go' : ''}" data-m="${r.m}" data-k="all">${fmt(r.o.n)}</td><td class="r${r.o.n ? ' fl-go' : ''}" data-m="${r.m}" data-k="all">${fmt(r.o.units)}</td><td class="r${r.o.sn ? ' fl-go' : ''}" data-m="${r.m}" data-k="short">${r.o.sn ? `<b class="up">${fmt(r.o.sn)}</b>` : '0'}</td><td class="r${r.o.sn ? ' fl-go' : ''}" data-m="${r.m}" data-k="short">${r.o.su ? `<b class="up">${fmt(r.o.su)}</b>` : '0'}</td>` : '<td class="r muted" colspan="4">청약 자료 범위 밖</td>'}
+        <td class="r">${fmt(r.u)}</td><td class="r">${signed(r.du)}</td></tr>`;
+  const sumRows = (g) => g.reduce((a, r) => { if (r.o) { a.n += r.o.n; a.units += r.o.units; a.sn += r.o.sn; a.su += r.o.su; } return a; }, { n: 0, units: 0, sn: 0, su: 0 });
+  const years = [...new Set(rows.map((r) => r.m.slice(0, 4)))];
+  if (!S.flowOpen) S.flowOpen = new Set([years[0]]);
   el.innerHTML = `
     <div class="flow-kpis">
       <div><span class="k">${fmtM(cur.m)} 분양</span><b>${ch ? `${fmt(ch.n)}건 · ${fmt(ch.units)}세대` : '자료 없음'}</b><span class="s">입주자모집공고 기준</span></div>
@@ -885,10 +892,11 @@ async function renderFlow() {
     <div class="tr-wrap flow-wrap"><table class="tr-table flow-table">
       <colgroup><col style="width:10%"><col style="width:13%"><col style="width:15%"><col style="width:13%"><col style="width:14%"><col style="width:17%"><col style="width:18%"></colgroup>
       <thead><tr><th>월</th><th class="r">분양 단지</th><th class="r">분양 세대</th><th class="r">미달 단지</th><th class="r">미달 세대</th><th class="r">월말 미분양</th><th class="r">증감</th></tr></thead>
-      <tbody>${rows.map((r) => `<tr class="${r === cur ? 'cur' : ''}"><td>${fmtM(r.m).slice(2)}</td>
-        ${r.o ? `<td class="r${r.o.n ? ' fl-go' : ''}" data-m="${r.m}" data-k="all">${fmt(r.o.n)}</td><td class="r${r.o.n ? ' fl-go' : ''}" data-m="${r.m}" data-k="all">${fmt(r.o.units)}</td><td class="r${r.o.sn ? ' fl-go' : ''}" data-m="${r.m}" data-k="short">${r.o.sn ? `<b class="up">${fmt(r.o.sn)}</b>` : '0'}</td><td class="r${r.o.sn ? ' fl-go' : ''}" data-m="${r.m}" data-k="short">${r.o.su ? `<b class="up">${fmt(r.o.su)}</b>` : '0'}</td>` : '<td class="r muted" colspan="4">청약 자료 범위 밖</td>'}
-        <td class="r">${fmt(r.u)}</td><td class="r">${signed(r.du)}</td></tr>`).join('')}</tbody>
-      <tfoot><tr><td>${rows.length >= 36 ? '3년' : rows.length + '개월'} 합계</td><td class="r">${fmt(tot.n)}</td><td class="r">${fmt(tot.units)}</td><td class="r">${fmt(tot.sn)}</td><td class="r">${fmt(tot.su)}</td><td class="r" colspan="2">${rows.length > 1 && rows.at(-1).u != null && cur.u != null ? `${rows.length >= 36 ? '3년' : rows.length + '개월'} ${signed(cur.u - (ser[L - 1 - rows.length] ?? rows.at(-1).u))}` : ''}</td></tr></tfoot>
+      ${years.map((y) => { const g = rows.filter((r) => r.m.startsWith(y)), t = sumRows(g), open = S.flowOpen.has(y), last = g[0], firstR = g.at(-1);
+        const dy = last && last.u != null && firstR ? (last.u - (ser[M.indexOf(firstR.m) - 1] ?? firstR.u)) : null;
+        return `<tbody class="fy${open ? ' open' : ''}" data-y="${y}"><tr class="fy-h"><td><span class="fy-t">${y}년</span></td><td class="r">${fmt(t.n)}</td><td class="r">${fmt(t.units)}</td><td class="r">${t.sn ? `<b class="up">${fmt(t.sn)}</b>` : '0'}</td><td class="r">${t.su ? `<b class="up">${fmt(t.su)}</b>` : '0'}</td><td class="r">${fmt(last?.u)}</td><td class="r">${signed(dy)}<i class="fy-ar">${open ? '▴' : '▾'}</i></td></tr>
+        ${g.map(rowHtml).join('')}</tbody>`; }).join('')}
+      <tfoot><tr><td>3년 합계</td><td class="r">${fmt(tot.n)}</td><td class="r">${fmt(tot.units)}</td><td class="r">${fmt(tot.sn)}</td><td class="r">${fmt(tot.su)}</td><td class="r" colspan="2">${rows.length > 1 && cur.u != null ? `${fmtM(rows.at(-1).m).slice(2)} 이후 ${signed(cur.u - (ser[L - 1 - rows.length] ?? rows.at(-1).u))}` : ''}</td></tr></tfoot>
     </table></div>
     <p class="note">${esc(place)} 기준. 분양은 청약홈 입주자모집공고(공고일 기준, 민영주택만), 청약 미달은 일반공급 1·2순위 접수가 공급 세대보다 적은 만큼입니다. 미분양은 국토교통부 지역 합계로, 단지별로는 공표되지 않아 개별 단지와 직접 연결되지는 않습니다.</p>`;
 }
@@ -1082,7 +1090,7 @@ function renderProjects() {
 async function renderCy() {
   const el = $('#cy');
   const { sido, sgg } = S.sel;
-  if (!sido) { el.innerHTML = `<div class="empty">지도나 목록에서 <b>시·도</b>를 고르면 최근 3년 아파트 청약 결과가 나타납니다.</div>`; return; }
+  if (!sido) { el.innerHTML = `<div class="empty">지도나 목록에서 <b>시·도</b>를 고르면 최근 5년 아파트 청약 결과가 나타납니다.</div>`; return; }
   let all = S.cy.get(sido);
   if (!all) {
     el.innerHTML = '<div class="skel" style="width:60%"></div><div class="skel"></div><div class="skel"></div><div class="skel" style="width:80%"></div>';
@@ -1090,7 +1098,7 @@ async function renderCy() {
       all = await loadCy(sido); // 시·도별 파일(매일 갱신)
     } catch (e) {
       if (S.sel.sido !== sido || S.sel.sgg !== sgg) return;
-      const msg = window.PREVIEW ? '미리보기에는 청약 자료가 들어 있지 않습니다.<br><span class="small-t">GitHub에 올려 매일 자료 수집을 돌리면 이 자리에 최근 3년 청약 결과가 나옵니다.</span>' : e.status === 404 || e.code === 'no_server' ? '아직 청약 자료가 없습니다.<br><span class="small-t">저장소 시크릿에 DATA_GO_KR_KEY를 넣고 데이터 수집을 한 번 실행하면 표시됩니다.</span>' : `청약 결과를 불러오지 못했습니다.<br><span class="small-t">${esc(e.message)}</span>`;
+      const msg = window.PREVIEW ? '미리보기에는 청약 자료가 들어 있지 않습니다.<br><span class="small-t">GitHub에 올려 매일 자료 수집을 돌리면 이 자리에 최근 5년 청약 결과가 나옵니다.</span>' : e.status === 404 || e.code === 'no_server' ? '아직 청약 자료가 없습니다.<br><span class="small-t">저장소 시크릿에 DATA_GO_KR_KEY를 넣고 데이터 수집을 한 번 실행하면 표시됩니다.</span>' : `청약 결과를 불러오지 못했습니다.<br><span class="small-t">${esc(e.message)}</span>`;
       el.innerHTML = `<div class="empty err">${msg}<br><button class="ghost retry">다시 시도</button></div>`;
       el.querySelector('.retry').onclick = () => renderCy();
       return;
@@ -1099,7 +1107,7 @@ async function renderCy() {
   }
   const d = { ...all, items: all.items.filter((it) => (!sgg || it.sgg === sgg) && isMinyeong(it)) };
   d.count = d.items.length;
-  if (!d.items.length) { el.innerHTML = `<div class="empty">${esc(sgg || sido)}에는 최근 3년(${esc(d.from)} 이후) 민영 아파트 분양 공고가 없습니다.</div>`; return; }
+  if (!d.items.length) { el.innerHTML = `<div class="empty">${esc(sgg || sido)}에는 최근 5년(${esc(d.from)} 이후) 민영 아파트 분양 공고가 없습니다.</div>`; return; }
 
   const items = d.items.slice();
   const rate = (it) => it.comp?.avg1 ?? -1;
@@ -1137,9 +1145,9 @@ async function renderCy() {
   };
   // 공고 연도별 묶음: 올해 / 작년 / 재작년 / 그 이전
   const Y = new Date().getFullYear();
-  const yearKey = (it) => { const y = +(String(it.date || '').slice(0, 4)) || 0; return y >= Y - 2 ? String(y) : 'older'; };
-  const groupDefs = [String(Y), String(Y - 1), String(Y - 2), 'older'];
-  const groupName = (k) => k === 'older' ? `${Y - 3}년 이하` : `${k}년`;
+  const yearKey = (it) => { const y = +(String(it.date || '').slice(0, 4)) || 0; return y >= Y - 4 ? String(y) : 'older'; };
+  const groupDefs = [String(Y), String(Y - 1), String(Y - 2), String(Y - 3), String(Y - 4), 'older'];
+  const groupName = (k) => k === 'older' ? `${Y - 5}년 이하` : `${k}년`;
   const byYear = new Map(groupDefs.map((k) => [k, []]));
   for (const it of items) { const k = yearKey(it); (byYear.get(k) || byYear.get('older')).push(it); }
   if (!S.cyOpen) S.cyOpen = new Set([groupDefs.find((k) => byYear.get(k).length)]); // 처음엔 가장 최근 연도만 펼침
@@ -1204,6 +1212,8 @@ function bindFlowJump() {
   });
   el.addEventListener('mouseleave', () => { tip.hidden = true; });
   el.addEventListener('click', (e) => {
+    const h = e.target.closest('.fy-h');
+    if (h) { const tb = h.parentElement, y = tb.dataset.y; if (S.flowOpen.has(y)) S.flowOpen.delete(y); else S.flowOpen.add(y); tb.classList.toggle('open'); h.querySelector('.fy-ar').textContent = tb.classList.contains('open') ? '▴' : '▾'; return; }
     const c = e.target.closest('.fl-go'); if (!c) return;
     const list = flowList(c.dataset.m, c.dataset.k); if (!list.length) return;
     tip.hidden = true;

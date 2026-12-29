@@ -22,7 +22,8 @@ import { getJSON, pool } from '../lib/http.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'public', 'data');
 const CACHE = path.join(ROOT, 'cache', 'comp.json');
-const YEARS = 3;
+const YEARS = 3;     // 오피스텔 등 보조 청약 자료 기간
+const CY_YEARS = 5;  // 아파트 청약 결과 기간
 const RECHECK_DAYS = 45; // 최근 공고는 경쟁률이 바뀔 수 있어 다시 확인
 const ODCLOUD = process.env.ODCLOUD_BASE || 'https://api.odcloud.kr/api';
 const DETAIL = '/ApplyhomeInfoDetailSvc/v1/getAPTLttotPblancDetail';
@@ -223,7 +224,7 @@ async function paged(key, pathName, cond) {
 const key = process.env.DATA_GO_KR_KEY;
 if (key) {
   try {
-    const fromD = new Date(); fromD.setFullYear(fromD.getFullYear() - YEARS);
+    const fromD = new Date(); fromD.setFullYear(fromD.getFullYear() - CY_YEARS);
     const from = ymd(fromD);
     let notices;
     try { notices = await paged(key, DETAIL, { 'cond[RCRIT_PBLANC_DE::GTE]': from }); }
@@ -252,7 +253,7 @@ if (key) {
       } catch (e) { fails++; }
     });
     const idSet = new Set(ids);
-    for (const id of Object.keys(cache)) if (!idSet.has(id)) delete cache[id]; // 3년 지난 단지 정리
+    for (const id of Object.keys(cache)) if (!idSet.has(id)) delete cache[id]; // 기간 지난 단지 정리
     await writeJSON(CACHE, cache);
 
     // 주택형별 분양가(공급면적·최고 분양가·세대수): 공고 후 바뀌지 않으므로 한 번만 받음
