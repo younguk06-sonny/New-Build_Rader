@@ -866,7 +866,8 @@ async function renderFlow() {
   S.flowBy = by;
   const ser = currentSeries(), M = S.months, L = M.length;
   const rows = [];
-  for (let k = 0; k < 12 && L - 1 - k >= 0; k++) {
+  const NM = 36; // 최근 3년(기준월 포함) — 표 안에서 스크롤
+  for (let k = 0; k < NM && L - 1 - k >= 0; k++) {
     const i = L - 1 - k, m = M[i], o = by.get(m);
     rows.push({ m, o: o || (m >= from ? { n: 0, units: 0, sn: 0, su: 0, nc: 0 } : null), u: ser[i], du: ser[i] != null && ser[i - 1] != null ? ser[i] - ser[i - 1] : null });
   }
@@ -887,7 +888,7 @@ async function renderFlow() {
       <tbody>${rows.map((r) => `<tr class="${r === cur ? 'cur' : ''}"><td>${fmtM(r.m).slice(2)}</td>
         ${r.o ? `<td class="r${r.o.n ? ' fl-go' : ''}" data-m="${r.m}" data-k="all">${fmt(r.o.n)}</td><td class="r${r.o.n ? ' fl-go' : ''}" data-m="${r.m}" data-k="all">${fmt(r.o.units)}</td><td class="r${r.o.sn ? ' fl-go' : ''}" data-m="${r.m}" data-k="short">${r.o.sn ? `<b class="up">${fmt(r.o.sn)}</b>` : '0'}</td><td class="r${r.o.sn ? ' fl-go' : ''}" data-m="${r.m}" data-k="short">${r.o.su ? `<b class="up">${fmt(r.o.su)}</b>` : '0'}</td>` : '<td class="r muted" colspan="4">청약 자료 범위 밖</td>'}
         <td class="r">${fmt(r.u)}</td><td class="r">${signed(r.du)}</td></tr>`).join('')}</tbody>
-      <tfoot><tr><td>합계</td><td class="r">${fmt(tot.n)}</td><td class="r">${fmt(tot.units)}</td><td class="r">${fmt(tot.sn)}</td><td class="r">${fmt(tot.su)}</td><td class="r" colspan="2">${rows.length > 1 && rows.at(-1).u != null && cur.u != null ? `12개월 ${signed(cur.u - (ser[L - 13] ?? rows.at(-1).u))}` : ''}</td></tr></tfoot>
+      <tfoot><tr><td>${rows.length >= 36 ? '3년' : rows.length + '개월'} 합계</td><td class="r">${fmt(tot.n)}</td><td class="r">${fmt(tot.units)}</td><td class="r">${fmt(tot.sn)}</td><td class="r">${fmt(tot.su)}</td><td class="r" colspan="2">${rows.length > 1 && rows.at(-1).u != null && cur.u != null ? `${rows.length >= 36 ? '3년' : rows.length + '개월'} ${signed(cur.u - (ser[L - 1 - rows.length] ?? rows.at(-1).u))}` : ''}</td></tr></tfoot>
     </table></div>
     <p class="note">${esc(place)} 기준. 분양은 청약홈 입주자모집공고(공고일 기준, 민영주택만), 청약 미달은 일반공급 1·2순위 접수가 공급 세대보다 적은 만큼입니다. 미분양은 국토교통부 지역 합계로, 단지별로는 공표되지 않아 개별 단지와 직접 연결되지는 않습니다.</p>`;
 }
